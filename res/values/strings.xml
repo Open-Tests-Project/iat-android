@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+     <string name="start">START</string>
+    <string name="app_name_estesa">Implicit Association Test</string>
+    <string name="gender_career">Gender - Career IAT</string>
+    <string name="hello">Hello World, IATActivity!</string>
+    <string name="app_name">IAT</string>
+    <string name="text_view_inserisci_nome">Enter the name of the participant</string>
+    <string name="settings">Settings</string>
+    <string name="exit">Exit</string>    
+    <string name="screen">Screen</string>
+    <string name="orientation">Orientation</string>
+     <string name="left">left</string>
+    <string name="right">right</string>
+
+    <string-array name="male">
+        <item>John</item>
+        <item>Paul</item>
+        <item>Mike</item>
+        <item>Kevin</item>
+        <item>Steve</item>
+        <item>Greg</item>
+        <item>Jeff</item>
+        <item>Bill</item>
+    </string-array>
+    <string-array name="female">
+        <item>Amy</item>
+        <item>Joan</item>
+        <item>Lisa</item>
+        <item>Sarah</item>
+        <item>Diana</item>
+        <item>Kate</item>
+        <item>Ann</item>
+        <item>Donna</item>
+    </string-array>
+    <string-array name="career">
+        <item>Executive</item>
+        <item>Management</item>
+        <item>Professional</item>
+        <item>Corporation</item>
+        <item>Salary</item>
+        <item>Office</item>
+        <item>Business</item>
+        <item>Career</item>
+    </string-array>
+    <string-array name="family">
+        <item>Home</item>
+        <item>Parents</item>
+        <item>Children</item>
+        <item>Family</item>
+        <item>Cousin</item>
+        <item>Marriage</item>
+        <item>Wedding</item>
+        <item>Relatives</item>
+    </string-array>
+
+    <string name="or">or</string>
+    <string name="spiega1">        
+        Words representing the categories at the top will appear one-by-one in the middle of the screen. 
+        When the item belongs to a category on the left, press the button on the left; 
+        when the item belongs to a category on the right, press the button on the right. 
+        Items belong to only one category. If you make an error, an X will appear - 
+        fix the error by hitting the other button.
+        \n\nThis is a timed sorting task. GO AS FAST AS YOU CAN while making as few 
+        mistakes as possible. Going too slow or making too many errors will result 
+        in an uninterpretable score. 
+        \nThis task will take about 5 minutes to complete.
+        \n\nTap a button to start</string>
+ <string name="spiega1b">        
+        Words representing the categories at the top will appear one-by-one in the middle of 
+        the screen. 
+        When the item belongs to a category on the left, press the left side of the screen; 
+        when the item belongs to a category on the right, press the right side of the screen. 
+        Items belong to only one category. If you make an error, an X will appear - 
+        fix the error by hitting the other side of the screen.
+        \n\nThis is a timed sorting task. GO AS FAST AS YOU CAN while making as few 
+        mistakes as possible. Going too slow or making too many errors will result 
+        in an uninterpretable score. 
+        \nThis task will take about 5 minutes to complete.
+        \n\nTap the screen to start
+</string>
+ <string name="spiega2">        
+        See above, the categories have changed. 
+        The items for sorting have changed as well. The rules, however, are the same.
+		\n\nWhen the item belongs to a category on the left, press the button on the left; 
+		when the item belongs to a category on the right, press the button on the right. 
+		Items belong to only one category. An X appears after an error - fix the error by 
+		hitting the other button. GO AS FAST AS YOU CAN.
+		\n\nTap a button to continue
+</string>
+<string name="spiega2b">        
+        See above, the categories have changed. 
+        The items for sorting have changed as well. The rules, however, are the same.
+		\n\nWhen the item belongs to a category on the left, press the left side of the screen; 
+		when the item belongs to a category on the right, press the right side of the screen. 
+		Items belong to only one category. An X appears after an error - fix the error by 
+		hitting the other button. GO AS FAST AS YOU CAN.
+		\n\nTap the screen to continue
+</string>
+<string name="spiega3">        
+        See above, the four categories you saw separately now appear together. 
+        \nRemember, each item belongs to only one group. For example, if the categories 
+        male and career appeared on the separate sides above - words meaning male would go 
+        in the male category, not the career category.
+        \n\nThe green and white labels and items may help to identify the appropriate category. 
+        Use the left button and the right button to categorize items into four groups 
+        left and right, and correct errors by hitting the other button.
+        \n\nTap a button to continue
+</string>
+<string name="spiega3b">        
+        See above, the four categories you saw separately now appear together. 
+        \nRemember, each item belongs to only one group. For example, if the categories 
+        male and career appeared on the separate sides above - words meaning male would go 
+        in the male category, not the career category.
+        \n\nThe green and white labels and items may help to identify the appropriate category. 
+        Use the left side and the right side of the screen to categorize items into four groups 
+        left and right, and correct errors by hitting the other side of the screen.
+        \n\nTap the screen to continue
+</string>
+<string name="spiega4">        
+        Sort the same four categories again. Remember to go as fast as you can 
+        while making as few mistakes as possible.
+        \n\nThe green and white labels and items may help to identify the appropriate category.
+         Use the left button and right button to categorize items into the four groups left and right, and
+          correct errors by hitting the other button.
+          \n\nTap a button to continue
+</string>
+<string name="spiega4b">        
+        Sort the same four categories again. Remember to go as fast as you can 
+        while making as few mistakes as possible.
+        \n\nThe green and white labels and items may help to identify the appropriate category.
+         Use the left side and right side of the screen to categorize items into the four groups 
+         left and right, and correct errors by hitting the other side.
+          \n\nTap the screen to continue
+</string>
+<string name="spiega5">        
+        Notice above, there are only two categories and they have switched positions. 
+        The concept that was previously on the left is now on the right, and the concept 
+        that was on the right is now on the left. Practice this new configuration.
+        \n\nUse the left button and right button to categorize items left and right, 
+        and correct errors by hitting the other button.
+        \n\nTap a button to continue
+</string>
+<string name="spiega5b">        
+        Notice above, there are only two categories and they have switched positions. 
+        The concept that was previously on the left is now on the right, and the concept 
+        that was on the right is now on the left. Practice this new configuration.
+        \n\nUse the left side and right side of the screen to categorize items left and right, 
+        and correct errors by hitting the other side of the screen.
+        \n\nTap the screen to continue
+</string>
+<string name="spiega6">        
+        See above, the four categories now appear together in a new configuration. 
+        Remember, each item belongs to only one group.
+        \n\nThe green and white labels and items may help to identify the appropriate category. 
+        Use the left button and right button to categorize items into the four groups left 
+        and right, and correct errors by hitting the other button.
+        \n\nTap a button to continue
+</string>
+<string name="spiega6b">        
+        See above, the four categories now appear together in a new configuration. 
+        Remember, each item belongs to only one group.
+        \n\nThe green and white labels and items may help to identify the appropriate category. 
+        Use the left side and right side of the screen to categorize items into the four 
+        groups left and right, and correct errors by hitting the other side of the screen.
+        \n\nTap the screen to continue
+</string>
+<string name="spiega7">        
+        Sort the same four categories again. Remember to go as fast as you can while 
+        making as few mistakes as possible.
+        \n\nThe green and white labels and items may help to identify the appropriate category. 
+        Use the left button and right button to categorize items into the four groups left and 
+        right, and correct errors by hitting the other button.
+        \n\nTap a button to continue
+</string>
+<string name="spiega7b">        
+        Sort the same four categories again. Remember to go as fast as you can while 
+        making as few mistakes as possible.
+        \n\nThe green and white labels and items may help to identify the appropriate category. 
+        Use the left side and right side of the screen to categorize items into the four groups 
+        left and right, and correct errors by hitting the other side of the screen.
+        \n\nTap the screen to continue
+</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
+    <string name="career">Career</string>
+    <string name="family">Family</string>
+    
+    <string-array name="portrait_lanscape">
+        <item>@string/portrait</item>
+        <item>@string/landscape</item>
+    </string-array>    
+    <string name="portrait">Portrait</string>
+	<string name="landscape">Landscape</string>
+	<string name="visualizza_contatore">Show trials counter</string>
+	<string name="visualizza_contatore_summary">Helps to study the test</string>
+	<string name="visualizza_contatore_ext">Show trials counter</string>
+	<string name="visualizza_progresso_stages">Show stages progress</string>
+	<string name="visualizza_progresso_stages_summary">Show an indicator of the progression</string>
+	<string-array name="modalita_interazione">
+		<item >@string/buttons_mode</item>
+		<item >@string/half_screen_mode</item>
+	</string-array>
+	<string name="buttons_mode">Buttons mode</string>
+	<string name="half_screen_mode">Half screen mode</string>
+	<string name="interaction_modality_title">Mode of interaction</string>
+	
+	<string name="testofinale1">Your IAT score (D) was</string>
+	<string name="testofinale2">, which suggests </string>
+	<string name="testofinale3"> automatic preference for </string>
+	<string name="testofinale4"> compared to </string>
+	<string name="testofinale5">\n\nThank you for partecipating in the experiment. You
+		may now leave. Please alert the experimenter that you are done.</string>
+		<string name="testofinale6">\n\nFor further information please visit 
+		    the Project Implicit website:\nhttps://implicit.harvard.edu/implicit/</string>
+	<string name="info">Info</string>
+	<string name="participant_name">Participant\'s name:\s</string>
+	<string name="prova_non_valida">Test is not valid: more than 10% of trials have latencies 
+	   latency lower than 300 milliseconds</string>
+	<string name="attualmente_impostato">Currently set:\n</string>
+	<string name="vuoi_terminare_test">Want to quit?</string>
+	<string name="si">Yes</string>
+	<string name="no">No</string>
+	<string name="slight">a slight</string>
+	<string name="moderate">a moderate</string>
+	<string name="strong">a strong</string>
+	<string name="testofinalecompleto1">
+	    a strong automatic association of Male with Career and Female with Family.
+	    </string>
+	<string name="testofinalecompleto2">
+	    a moderate automatic association of Male with Career and Female with Family.
+	    </string>
+	<string name="testofinalecompleto3">
+	    a slight automatic association of Male with Career and Female with Family.
+	    </string>
+	<string name="testofinalecompleto4">
+	    a little to no automatic preference between gender and family or career.
+	    </string>
+	<string name="testofinalecompleto5">
+	    a slight automatic association of Male with Family and Female with Career.
+	    </string>
+	<string name="testofinalecompleto6">
+	    a moderate automatic association of Male with Family and Female with Career.
+	    </string>
+	<string name="testofinalecompleto7">
+	    a strong automatic association of Male with Family and Female with Career.
+	    </string>
+	<string name="unknown">unknown</string>
+	<string name="opzioni_ricerca">Experimental options</string>
+	<string name="opzioni_ricerca_summary">Show all options</string>
+	<string name="feedback_aptico">Haptic feedback</string>
+	<string name="feedback_aptico_summary">A short vibration feedback in 
+	    response to the interaction with the screen (if supported by device)</string>
+
+</resources>

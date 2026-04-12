@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/settings" >
+
+    <PreferenceCategory
+        android:key="@string/KEY_SCREEN"
+        android:title="@string/screen" >
+        <ListPreference
+            android:defaultValue="@string/buttons_mode"
+            android:entries="@array/modalita_interazione"
+            android:entryValues="@array/modalita_interazione"
+            android:key="@string/KEY_MODALITA_INTERAZIONE"
+            android:title="@string/interaction_modality_title" />
+        
+
+        <CheckBoxPreference android:key="@string/KEY_OPZIONI_RICERCA" android:defaultValue="false" android:title="@string/opzioni_ricerca"/><CheckBoxPreference
+            android:key="@string/KEY_VISUALIZZA_CONTATORE"
+            android:summary="@string/visualizza_contatore_summary"
+            android:title="@string/visualizza_contatore" android:defaultValue="false"/>
+        <CheckBoxPreference
+            android:key="@string/KEY_PROGRESSION"
+            android:summary="@string/visualizza_progresso_stages_summary"
+            android:title="@string/visualizza_progresso_stages" android:defaultValue="true"/><CheckBoxPreference android:key="@string/KEY_FEEDBACK_APTICO" android:summary="@string/feedback_aptico_summary" android:title="@string/feedback_aptico" android:defaultValue="false"/><ListPreference android:entries="@array/portrait_lanscape" android:entryValues="@array/portrait_lanscape" android:key="@string/KEY_SCREEN_ORIENTATION" android:persistent="true" android:title="@string/orientation">
+        </ListPreference>
+            
+            
+    </PreferenceCategory>
+
+</PreferenceScreen>
