@@ -5,11 +5,12 @@ Android side of the [iOS app](https://github.com/Open-Tests-Project/iat-ios)
 and is held to the same shared files, so that a score from one can be set
 beside a score from the other.
 
-**This branch has the core only.** There is no app to install yet: no
+**So far there is the core only.** There is no app to install yet: no
 screens. The core can turn a session into saved research data and write the
 tables a researcher exports; nothing keeps them on a device yet.
 
-The app of 2013 (version 1.0.1, an Eclipse project) is on the `main` branch.
+The app of 2013 (version 1.0.1, an Eclipse project) is in this repository's
+history, at the commit `1bb793c`: `git checkout 1bb793c` shows it.
 Its scores should not be compared with those of the iOS app from version 2.0
 or of this core: it did not count the time spent correcting a mistake, and it
 read the result in the same direction whichever pairing came first.
@@ -121,6 +122,13 @@ python3 scripts/shared_files.py update    # take them again from the shared repo
 ```
 
 A change to one of them is made in the shared repository first.
+
+## Privacy page
+
+`docs/privacy.html` is the app's privacy policy, in English and Italian,
+for GitHub Pages. It says what the app will do: keep everything on the
+device, ask for no network permission, and keep saved sessions out of
+Android's backup. The app has to be built that way.
 
 ## Not here yet
 
