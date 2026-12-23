@@ -143,7 +143,7 @@ Android's backup. The app has to be built that way.
   exported files over.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
-- **The editor's screens.** The core has the editor's rules, and the 47
+- **The editor's screens.** The core has the editor's rules, and the 48
   shared cases of `draft-cases.json` hold it to what the iOS editor does.
 - **A test's name in another script than the Latin one.** The iOS app turns
   it into Latin letters, with the system's rules, to make the id. Plain
