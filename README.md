@@ -20,7 +20,9 @@ computer, with no device and no emulator.
 
 | File | What it does |
 |---|---|
-| `TestDefinition.kt` | Reads a test file (`open-tests/iat-definition`, version 1), with two targets or one, and lists what is wrong with it |
+| `TestDefinition.kt` | A test file (`open-tests/iat-definition`, version 1), with two targets or one, and everything that can be wrong with it |
+| `TestFile.kt` | Reads a file a researcher wrote, a test or a study (`open-tests/iat-study`), and reports every problem at once |
+| `Problem.kt` | A problem: its code and values, the same on every platform, and a sentence in English |
 | `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials |
 | `Session.kt` | Runs a session: takes the time each word appeared and each answer was given, records every trial |
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
@@ -67,6 +69,10 @@ What the tests hold the core to:
   an independent Python implementation. The iOS tests use the same file.
 - **The three bundled tests and the three shared examples** are read and
   found valid.
+- **The shared cases** (`definition-cases.json`): 90 test and study files,
+  70 to refuse and 20 to accept. For each one the core has to find exactly
+  the listed problems, by code and by place, and no other. The Swift core
+  finds the same ones.
 - **The checks of the Swift core's own tests** for the same four files,
   written again in Kotlin: the plan, the session, the single-target test.
 - **The iOS scoring check**, when its data is at hand. That check compares
@@ -100,10 +106,8 @@ A change to one of them is made in the shared repository first.
 - **Saved sessions and the two tables** (`open-tests/iat-session`). They wait
   for the shared format to have examples every platform must reproduce, as
   trail making has.
-- **Reading a file a researcher wrote**, with every problem reported at once
-  in words for that person, and study files. The core reads a test file and
-  lists its problems; a file that is not a test file at all is refused with
-  the reader's own message.
+- **Keeping the files a researcher imported**, and the words for each
+  problem in Italian: the sentences are in English only, as on iOS.
 - **The test editor.**
 - **The same plan from the same seed on both platforms.** A seed gives the
   same plan again here, but not the plan the iOS app builds from it.
@@ -115,6 +119,10 @@ A change to one of them is made in the shared repository first.
 - The list of bundled tests is written in the code, and a test checks it
   against the folder.
 - `continue`, a text of the test file, is `continueText` in Kotlin.
+- A problem has a code and values beside its sentence. The Swift core gives
+  the sentence only.
+- A value that is missing or of the wrong kind is described in the words of
+  the Kotlin JSON reader, not in those of the iOS app.
 
 ## Licence
 

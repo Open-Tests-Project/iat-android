@@ -1,7 +1,10 @@
+@file:UseSerializers(StrictInt::class, StrictDouble::class)
+
 package com.zsimolabs.iat.core
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import kotlinx.serialization.json.Json
 
 /**
@@ -224,92 +227,133 @@ data class TestDefinition(
         if (format != FORMAT || formatVersion != SUPPORTED_FORMAT_VERSION) {
             throw DefinitionException.UnsupportedFormat(format, formatVersion)
         }
-        problems().firstOrNull()?.let { throw DefinitionException.Invalid(it) }
+        problems().firstOrNull()?.let { throw DefinitionException.Invalid(it.sentence) }
     }
 
     /**
-     * Everything that keeps the definition from being used, in plain words.
-     * Empty when the definition is valid. The format and its version are
-     * checked by [validate]. The sentences are the ones the iOS core gives.
+     * Everything that keeps the definition from being used. Empty when the
+     * definition is valid. The format and its version are checked by
+     * [validate]. Each problem has the code and the values of the shared
+     * cases, and a sentence in plain words, the one the iOS core gives.
      */
-    fun problems(): List<String> {
-        val problems = mutableListOf<String>()
+    fun problems(): List<Problem> {
+        val problems = mutableListOf<Problem>()
+        fun add(code: Problem.Code, sentence: String, vararg values: Pair<String, Any>) {
+            problems += Problem(code, sentence, values.toMap())
+        }
 
         if (!ID_PATTERN.matches(id)) {
-            problems += "the id “$id” must be 1 to 64 lowercase letters, digits or hyphens, starting with a letter or digit"
+            add(Problem.Code.INVALID_ID, "the id “$id” must be 1 to 64 lowercase letters, digits or hyphens, starting with a letter or digit")
         }
-        if (version.isBlank()) problems += "the version is empty"
+        if (version.isBlank()) add(Problem.Code.MISSING_VERSION, "the version is empty")
 
         if (targets.size !in 1..2 || attributes.size != 2) {
-            problems += "a test needs one or two target categories and exactly two attribute categories"
+            add(Problem.Code.WRONG_CATEGORIES, "a test needs one or two target categories and exactly two attribute categories")
         }
         if (categories.map { it.id }.toSet().size != categories.size) {
-            problems += "category ids must be unique"
+            add(Problem.Code.REPEATED_CATEGORY, "category ids must be unique")
         }
         for (category in categories) {
             if (!ID_PATTERN.matches(category.id)) {
-                problems += "the category id “${category.id}” must be 1 to 64 lowercase letters, digits or hyphens"
+                add(
+                    Problem.Code.INVALID_CATEGORY_ID,
+                    "the category id “${category.id}” must be 1 to 64 lowercase letters, digits or hyphens",
+                    "category" to category.id,
+                )
             }
         }
 
-        if (texts.isEmpty()) problems += "there are no texts in any language"
+        if (texts.isEmpty()) add(Problem.Code.NO_TEXTS, "there are no texts in any language")
         if (defaultLanguage !in texts) {
-            problems += "no texts for the default language $defaultLanguage"
+            add(
+                Problem.Code.DEFAULT_LANGUAGE_WITHOUT_TEXTS,
+                "no texts for the default language $defaultLanguage", "language" to defaultLanguage,
+            )
         }
         if (name[defaultLanguage].isNullOrBlank()) {
-            problems += "the test has no name in the default language $defaultLanguage"
+            add(
+                Problem.Code.MISSING_NAME,
+                "the test has no name in the default language $defaultLanguage", "language" to defaultLanguage,
+            )
         }
         for (language in languages) {
             val text = texts.getValue(language)
             if (!LANGUAGE_PATTERN.matches(language)) {
-                problems += "the language code “$language” must be two or three lowercase letters, such as en or it"
+                add(
+                    Problem.Code.INVALID_LANGUAGE,
+                    "the language code “$language” must be two or three lowercase letters, such as en or it",
+                    "language" to language,
+                )
             }
             for (category in categories) {
                 if (category.label[language].isNullOrBlank()) {
-                    problems += "category ${category.id} has no label in $language"
+                    add(
+                        Problem.Code.MISSING_LABEL, "category ${category.id} has no label in $language",
+                        "category" to category.id, "language" to language,
+                    )
                 }
                 val words = category.stimuli[language].orEmpty()
                 if (words.isEmpty()) {
-                    problems += "category ${category.id} has no stimuli in $language"
+                    add(
+                        Problem.Code.NO_STIMULI, "category ${category.id} has no stimuli in $language",
+                        "category" to category.id, "language" to language,
+                    )
                 } else if (words.any { it.isBlank() }) {
-                    problems += "category ${category.id} has an empty stimulus in $language"
+                    add(
+                        Problem.Code.EMPTY_STIMULUS, "category ${category.id} has an empty stimulus in $language",
+                        "category" to category.id, "language" to language,
+                    )
                 }
             }
             val seen = mutableMapOf<String, String>()
             for (category in categories) {
                 for (word in category.stimuli[language].orEmpty()) {
                     val other = seen[word]
-                    if (other != null) {
-                        problems += if (other == category.id) {
-                            "category ${category.id} lists “$word” twice in $language"
-                        } else {
-                            "a stimulus appears in more than one category in $language: “$word” ($other and ${category.id})"
-                        }
+                    if (other == category.id) {
+                        add(
+                            Problem.Code.REPEATED_STIMULUS, "category ${category.id} lists “$word” twice in $language",
+                            "category" to category.id, "language" to language, "stimulus" to word,
+                        )
+                    } else if (other != null) {
+                        add(
+                            Problem.Code.SHARED_STIMULUS,
+                            "a stimulus appears in more than one category in $language: “$word” ($other and ${category.id})",
+                            "language" to language, "stimulus" to word, "categories" to listOf(other, category.id),
+                        )
                     }
                     seen[word] = category.id
                 }
             }
             if (text.instructions.size != blocks.size) {
-                problems += "$language needs one instruction text per block (${blocks.size})"
+                add(
+                    Problem.Code.WRONG_INSTRUCTION_COUNT,
+                    "$language needs one instruction text per block (${blocks.size})", "language" to language,
+                )
             }
             if (text.interpretation.size != 2 * scoring.thresholds.size + 1) {
-                problems += "$language needs ${2 * scoring.thresholds.size + 1} interpretation texts"
+                add(
+                    Problem.Code.WRONG_INTERPRETATION_COUNT,
+                    "$language needs ${2 * scoring.thresholds.size + 1} interpretation texts", "language" to language,
+                )
             }
             if (text.title.isBlank() || text.start.isBlank() || text.continueText.isBlank()) {
-                problems += "$language needs a title and the texts of the start and continue buttons"
+                add(
+                    Problem.Code.MISSING_TITLE_OR_BUTTONS,
+                    "$language needs a title and the texts of the start and continue buttons", "language" to language,
+                )
             }
         }
 
         if (category(reference.target)?.role != Role.TARGET || category(reference.attribute)?.role != Role.ATTRIBUTE) {
-            problems += "the reference must name a target and an attribute"
+            add(Problem.Code.INVALID_REFERENCE, "the reference must name a target and an attribute")
         }
 
-        if (blocks.isEmpty()) problems += "there are no blocks"
+        if (blocks.isEmpty()) add(Problem.Code.NO_BLOCKS, "there are no blocks")
         for ((index, block) in blocks.withIndex()) {
             val number = index + 1
             val slots = block.left + block.right
             if (block.left.isEmpty() || block.right.isEmpty() || slots.toSet().size != slots.size) {
-                problems += "block $number must show different slots on both sides"
+                add(Problem.Code.INVALID_SIDES, "block $number must show different slots on both sides", "block" to number)
                 continue
             }
             var shown = slots.size
@@ -319,11 +363,18 @@ data class TestDefinition(
                 if ((Slot.T1 in slots) != (Slot.T2 in slots) || (Slot.T1 in slots && leftTarget != rightTarget)) {
                     // One of the two slots is empty and the session decides which,
                     // so a block that shows the target must offer both sides.
-                    problems += "block $number: with a single target, a block that shows it needs T1 on one side and T2 on the other"
+                    add(
+                        Problem.Code.SINGLE_TARGET_SLOTS,
+                        "block $number: with a single target, a block that shows it needs T1 on one side and T2 on the other",
+                        "block" to number,
+                    )
                     continue
                 }
                 if (block.left.none { it.isAttribute } || block.right.none { it.isAttribute }) {
-                    problems += "block $number: with a single target, each side needs an attribute"
+                    add(
+                        Problem.Code.SINGLE_TARGET_NEEDS_ATTRIBUTES,
+                        "block $number: with a single target, each side needs an attribute", "block" to number,
+                    )
                     continue
                 }
                 shown = categoriesShown(block)
@@ -331,45 +382,62 @@ data class TestDefinition(
             val proportions = block.proportions
             if (proportions != null) {
                 if (!isSingleTarget || shown != 3) {
-                    problems += "block $number: proportions are for blocks that show a single target with both attributes"
+                    add(
+                        Problem.Code.PROPORTIONS_NOT_ALLOWED,
+                        "block $number: proportions are for blocks that show a single target with both attributes",
+                        "block" to number,
+                    )
                     continue
                 }
                 if (proportions.target <= 0 || proportions.pairedAttribute <= 0 || proportions.otherAttribute <= 0) {
-                    problems += "block $number: the proportions must be positive whole numbers"
+                    add(Problem.Code.INVALID_PROPORTIONS, "block $number: the proportions must be positive whole numbers", "block" to number)
                 } else if (block.trials <= 0 || block.trials % proportions.total != 0) {
-                    problems += "block $number: ${block.trials} trials can't be split into mini-blocks of ${proportions.total}"
+                    add(
+                        Problem.Code.UNEVEN_MINI_BLOCKS,
+                        "block $number: ${block.trials} trials can't be split into mini-blocks of ${proportions.total}",
+                        "block" to number,
+                    )
                 } else if (block.trials > MAX_TRIALS_PER_BLOCK) {
-                    problems += "block $number: ${block.trials} trials is more than the limit of $MAX_TRIALS_PER_BLOCK"
+                    add(
+                        Problem.Code.TOO_MANY_TRIALS,
+                        "block $number: ${block.trials} trials is more than the limit of $MAX_TRIALS_PER_BLOCK", "block" to number,
+                    )
                 }
             } else if (block.trials <= 0 || block.trials % shown != 0) {
-                problems += "block $number: ${block.trials} trials can't be split evenly over $shown categories"
+                add(
+                    Problem.Code.UNEVEN_TRIALS,
+                    "block $number: ${block.trials} trials can't be split evenly over $shown categories", "block" to number,
+                )
             } else if (block.trials > MAX_TRIALS_PER_BLOCK) {
-                problems += "block $number: ${block.trials} trials is more than the limit of $MAX_TRIALS_PER_BLOCK"
+                add(
+                    Problem.Code.TOO_MANY_TRIALS,
+                    "block $number: ${block.trials} trials is more than the limit of $MAX_TRIALS_PER_BLOCK", "block" to number,
+                )
             }
         }
 
         if (scoring.method != "greenwald2003") {
-            problems += "unknown scoring method ${scoring.method}"
+            add(Problem.Code.UNKNOWN_SCORING_METHOD, "unknown scoring method ${scoring.method}")
         }
         val thresholds = scoring.thresholds
-        if (thresholds.isEmpty() || thresholds.any { it <= 0 } || thresholds.zipWithNext().any { (a, b) -> a >= b }) {
-            problems += "scoring thresholds must be positive and ascending"
+        if (thresholds.isEmpty() || thresholds.any { !(it > 0) } || thresholds.zipWithNext().any { (a, b) -> a >= b }) {
+            add(Problem.Code.INVALID_THRESHOLDS, "scoring thresholds must be positive and ascending")
         }
         if (!(scoring.fastBelowMs >= 0 && scoring.dropAboveMs > scoring.fastBelowMs)) {
-            problems += "scoring: dropAboveMs must be larger than fastBelowMs, and neither may be negative"
+            add(Problem.Code.INVALID_LATENCY_LIMITS, "scoring: dropAboveMs must be larger than fastBelowMs, and neither may be negative")
         }
         val low = scoring.dropBelowMs
         if (low != null && !(low >= 0 && low < scoring.dropAboveMs)) {
-            problems += "scoring: dropBelowMs must be between 0 and dropAboveMs"
+            add(Problem.Code.INVALID_DROP_BELOW, "scoring: dropBelowMs must be between 0 and dropAboveMs")
         }
         if (!(scoring.maxFastProportion >= 0 && scoring.maxFastProportion <= 1)) {
-            problems += "scoring: maxFastProportion must be between 0 and 1"
+            add(Problem.Code.INVALID_FAST_PROPORTION, "scoring: maxFastProportion must be between 0 and 1")
         }
         if (interTrialIntervalMs !in 0..MAX_INTER_TRIAL_INTERVAL_MS) {
-            problems += "interTrialIntervalMs must be between 0 and $MAX_INTER_TRIAL_INTERVAL_MS"
+            add(Problem.Code.INVALID_INTER_TRIAL_INTERVAL, "interTrialIntervalMs must be between 0 and $MAX_INTER_TRIAL_INTERVAL_MS")
         }
 
-        if (scoring.pairs.isEmpty()) problems += "scoring needs at least one pair of blocks"
+        if (scoring.pairs.isEmpty()) add(Problem.Code.NO_SCORING_PAIRS, "scoring needs at least one pair of blocks")
 
         /** Whether a combined block puts the first target on the side of the first attribute. */
         fun pairsFirstSlots(block: BlockDefinition): Boolean? {
@@ -382,26 +450,30 @@ data class TestDefinition(
         val scored = mutableListOf<Int>()
         for (pair in scoring.pairs) {
             if (pair.size != 2 || pair.any { it < 1 || it > blocks.size }) {
-                problems += "each scoring pair must name two existing blocks"
+                add(Problem.Code.INVALID_SCORING_PAIR, "each scoring pair must name two existing blocks")
                 continue
             }
             scored += pair
             val first = pairsFirstSlots(blocks[pair[0] - 1])
             val second = pairsFirstSlots(blocks[pair[1] - 1])
             if (first == null || second == null) {
-                problems += "scored blocks must combine a target and an attribute on each side"
+                add(Problem.Code.SCORED_BLOCK_NOT_COMBINED, "scored blocks must combine a target and an attribute on each side")
                 continue
             }
             if (first == second) {
-                problems += "scoring pair ${pair[0]} and ${pair[1]}: the second block must reverse the pairing of the first"
+                add(
+                    Problem.Code.PAIRING_NOT_REVERSED,
+                    "scoring pair ${pair[0]} and ${pair[1]}: the second block must reverse the pairing of the first",
+                    "pair" to pair,
+                )
             }
             firstPairings += first
         }
         if (firstPairings.toSet().size > 1) {
-            problems += "the first blocks of all scoring pairs must show the same pairing"
+            add(Problem.Code.MIXED_FIRST_PAIRINGS, "the first blocks of all scoring pairs must show the same pairing")
         }
         if (scored.toSet().size != scored.size) {
-            problems += "a block can be in one scoring pair only"
+            add(Problem.Code.BLOCK_SCORED_TWICE, "a block can be in one scoring pair only")
         }
         return problems
     }
@@ -418,13 +490,15 @@ data class TestDefinition(
         private val LANGUAGE_PATTERN = Regex("[a-z]{2,3}")
 
         /** Fields this version does not know are passed over, as the iOS core does. */
-        private val json = Json { ignoreUnknownKeys = true }
+        internal val json = Json { ignoreUnknownKeys = true }
 
         /**
          * Reads a definition and checks it. Throws [DefinitionException] for a
          * definition that cannot be used, and a
          * [kotlinx.serialization.SerializationException] for text that is not
          * a definition at all (not JSON, a field missing or of the wrong kind).
+         * For a file a researcher wrote, [TestFile.read] reports everything
+         * that is wrong with it at once.
          */
         fun load(text: String): TestDefinition =
             json.decodeFromString(serializer(), text).also { it.validate() }

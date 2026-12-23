@@ -98,7 +98,10 @@ class DefinitionTest {
     fun missingInstructionsAreRefused() {
         val italian = definition.texts.getValue("it")
         val broken = definition.copy(texts = definition.texts + ("it" to italian.copy(instructions = italian.instructions.dropLast(1))))
-        assertEquals(listOf("it needs one instruction text per block (7)"), broken.problems())
+        val problem = broken.problems().single()
+        assertEquals(Problem.Code.WRONG_INSTRUCTION_COUNT, problem.code)
+        assertEquals(mapOf("language" to "it"), problem.values)
+        assertEquals("it needs one instruction text per block (7)", problem.sentence)
     }
 
     @Test
@@ -121,6 +124,23 @@ class DefinitionTest {
         assertFailsWith<SerializationException> { TestDefinition.load("not a file") }
         val file = parse(TestDefinition.bundledBytes("gender-career").decodeToString())
         assertFailsWith<SerializationException> { TestDefinition.load(JsonObject(file - "blocks").toString()) }
+    }
+
+    @Test
+    fun numbersAreReadAsTheSchemaReadsThem() {
+        val text = TestDefinition.bundledBytes("gender-career").decodeToString()
+        // A whole number may be written with a decimal point.
+        val decimal = text.replace("\"interTrialIntervalMs\": 250", "\"interTrialIntervalMs\": 250.0")
+        assertTrue(decimal != text)
+        assertEquals(definition, TestDefinition.load(decimal))
+        // A number in quotes is text, and half a millisecond is not a whole number.
+        for (wrong in listOf("\"250\"", "250.5", "true", "null")) {
+            val changed = text.replace("\"interTrialIntervalMs\": 250", "\"interTrialIntervalMs\": $wrong")
+            assertFailsWith<SerializationException>(wrong) { TestDefinition.load(changed) }
+        }
+        val quoted = text.replace("\"dropAboveMs\": 10000", "\"dropAboveMs\": \"10000\"")
+        assertTrue(quoted != text)
+        assertFailsWith<SerializationException> { TestDefinition.load(quoted) }
     }
 
     @Test

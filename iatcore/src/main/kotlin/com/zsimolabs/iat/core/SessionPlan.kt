@@ -1,5 +1,7 @@
 package com.zsimolabs.iat.core
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
 enum class Side {
@@ -33,15 +35,16 @@ data class SideAssignment(
  * pairings shifts the D-score a little, so studies usually balance it
  * across participants instead of leaving it to chance.
  */
+@Serializable
 enum class PairingOrder {
     /** As the definition's `counterbalancing` decides. */
-    RANDOM,
+    @SerialName("random") RANDOM,
 
     /** The first combined blocks pair the reference target with the reference attribute. */
-    REFERENCE_FIRST,
+    @SerialName("referenceFirst") REFERENCE_FIRST,
 
     /** The first combined blocks pair the reference target with the other attribute. */
-    REFERENCE_LAST,
+    @SerialName("referenceLast") REFERENCE_LAST,
 }
 
 /**
