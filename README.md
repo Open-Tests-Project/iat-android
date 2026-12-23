@@ -6,7 +6,8 @@ and is held to the same shared files, so that a score from one can be set
 beside a score from the other.
 
 **This branch has the core only.** There is no app to install yet: no
-screens, nothing that saves or exports a session.
+screens. The core can turn a session into saved research data and write the
+tables a researcher exports; nothing keeps them on a device yet.
 
 The app of 2013 (version 1.0.1, an Eclipse project) is on the `main` branch.
 Its scores should not be compared with those of the iOS app from version 2.0
@@ -26,6 +27,7 @@ computer, with no device and no emulator.
 | `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials |
 | `Session.kt` | Runs a session: takes the time each word appeared and each answer was given, records every trial |
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
+| `SessionRecord.kt` | A session as research data (`open-tests/iat-session`, version 1): the JSON file, the trials table, the sessions table with its quality figures, the codebook, and the split-half reliability of a sample |
 
 `iatcore/SPEC.md` describes the formats and the scoring. It is the shared
 description, written beside the Swift core, so its code examples are in
@@ -69,10 +71,28 @@ What the tests hold the core to:
   an independent Python implementation. The iOS tests use the same file.
 - **The three bundled tests and the three shared examples** are read and
   found valid.
-- **The shared cases** (`definition-cases.json`): 90 test and study files,
-  70 to refuse and 20 to accept. For each one the core has to find exactly
+- **The shared cases** (`definition-cases.json`): 91 test and study files,
+  71 to refuse and 20 to accept. For each one the core has to find exactly
   the listed problems, by code and by place, and no other. The Swift core
   finds the same ones.
+- **The shared saved sessions** (`export/sessions.json`): five sessions and
+  the three tables they must give, `trials.csv`, `sessions.csv` and
+  `codebook.csv`. The core has to write each of them byte for byte, and to
+  get every saved score again from the trials. The Swift core and a
+  reference in Python, written apart from any app, write the same files.
+  The five sessions are made by a script in `ExportExamplesTest`, which has
+  to give exactly the saved ones;
+
+  ```sh
+  IAT_WRITE_EXAMPLES=/some/folder scripts/test.sh
+  ```
+
+  writes them and their tables to a folder, for the shared repository.
+- **How a number is written in a table.** iOS rounds from the shortest
+  decimal text of a number and half to the even digit (864.55 is `864.6`,
+  498.85 is `498.8`); Java's `String.format` and C each round some of these
+  the other way. The core has its own rounding for this, tested on numbers
+  the iOS core was given.
 - **The checks of the Swift core's own tests** for the same four files,
   written again in Kotlin: the plan, the session, the single-target test.
 - **The iOS scoring check**, when its data is at hand. That check compares
@@ -103,9 +123,9 @@ A change to one of them is made in the shared repository first.
 ## Not here yet
 
 - **The app**: screens, timing on a real display, languages of the device.
-- **Saved sessions and the two tables** (`open-tests/iat-session`). They wait
-  for the shared format to have examples every platform must reproduce, as
-  trail making has.
+- **Keeping saved sessions on the device** and sharing the exported files:
+  the core makes the record and the tables, an app has to store and hand
+  them over.
 - **Keeping the files a researcher imported**, and the words for each
   problem in Italian: the sentences are in English only, as on iOS.
 - **The test editor.**
@@ -123,6 +143,11 @@ A change to one of them is made in the shared repository first.
   the sentence only.
 - A value that is missing or of the wrong kind is described in the words of
   the Kotlin JSON reader, not in those of the iOS app.
+- A saved session is written as JSON with its fields in the order of the
+  code and not in that of the alphabet. The content is the same, and each
+  app reads the other's file.
+- A saved session that cannot be read gives one error with the reader's
+  words; the Swift core passes on the error of its own JSON reader.
 
 ## Licence
 

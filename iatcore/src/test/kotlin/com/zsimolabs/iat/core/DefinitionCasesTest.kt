@@ -96,7 +96,7 @@ class DefinitionCasesTest {
     fun theCasesAreTheVersionThisCoreKnows() {
         assertEquals("open-tests/iat-definition-cases", file.getValue("format").jsonPrimitive.content)
         assertEquals(1, file.getValue("formatVersion").jsonPrimitive.content.toInt())
-        assertEquals(90, cases.size)
+        assertEquals(91, cases.size)
         // Every code of the cases is one this core can give. The one it has
         // beyond them is for a file of more than 1 MB, which is not a case.
         val described = file.getValue("codes").jsonObject.keys
@@ -125,7 +125,7 @@ class DefinitionCasesTest {
             if (listed != given) wrong += "$name\n   the case lists: $listed\n   the core finds: $given"
         }
         assertTrue(wrong.isEmpty(), "${wrong.size} of ${cases.size} cases differ:\n" + wrong.joinToString("\n"))
-        assertEquals(70, refused)
+        assertEquals(71, refused)
     }
 
     @Test

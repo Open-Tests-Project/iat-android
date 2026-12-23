@@ -1,5 +1,9 @@
+@file:UseSerializers(StrictInt::class, StrictDouble::class, StrictBoolean::class)
+
 package com.zsimolabs.iat.core
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import kotlin.math.floor
 import kotlin.math.sqrt
 
@@ -25,6 +29,7 @@ import kotlin.math.sqrt
  * must give; the tests hold this code to it, as the iOS tests do theirs.
  */
 object DScore {
+    @Serializable
     data class Result(
         val isValid: Boolean,
         /**
@@ -62,7 +67,8 @@ object DScore {
         orientation: Double = 1.0,
     ): Result {
         var kept = mutableMapOf<Int, List<Double>>()
-        for (number in rules.pairs.flatten().toSet()) {
+        // In order, so that with several blocks missing the error always names the first.
+        for (number in rules.pairs.flatten().toSortedSet()) {
             val values = latencies[number] ?: throw ScoringException.MissingBlock(number)
             kept[number] = values.filter { it <= rules.dropAboveMs }
         }
@@ -82,29 +88,87 @@ object DScore {
         }
         val scored = kept.values.sumOf { it.size }
 
-        fun ratio(first: List<Double>, second: List<Double>, blocks: List<Int>): Double {
-            if (first.isEmpty() || second.isEmpty() || first.size + second.size <= 1) {
-                throw ScoringException.NoVariance(blocks)
-            }
-            val sd = standardDeviation(first + second, rules.standardDeviation)
-            if (!(sd > 0)) throw ScoringException.NoVariance(blocks)
-            return (mean(second) - mean(first)) / sd
-        }
-
-        val rawD = when (rules.pooling ?: TestDefinition.ScoringRules.Pooling.PER_PAIR) {
-            TestDefinition.ScoringRules.Pooling.PER_PAIR ->
-                mean(rules.pairs.map { ratio(kept.getValue(it[0]), kept.getValue(it[1]), it) })
-            TestDefinition.ScoringRules.Pooling.POOLED -> ratio(
-                first = rules.pairs.flatMap { kept.getValue(it[0]) },
-                second = rules.pairs.flatMap { kept.getValue(it[1]) },
-                blocks = rules.pairs.flatten(),
-            )
-        }
+        val rawD = rawD(kept, rules)
         val d = rawD * orientation
         return Result(
             isValid = true, trialCount = scored, fastCount = fast,
             rawD = rawD, d = d, band = band(d, rules.thresholds),
         )
+    }
+
+    /** (mean of the second − mean of the first) / SD of both together. */
+    private fun ratio(
+        first: List<Double>,
+        second: List<Double>,
+        blocks: List<Int>,
+        rules: TestDefinition.ScoringRules,
+    ): Double {
+        if (first.isEmpty() || second.isEmpty() || first.size + second.size <= 1) {
+            throw ScoringException.NoVariance(blocks)
+        }
+        val sd = standardDeviation(first + second, rules.standardDeviation)
+        if (!(sd > 0)) throw ScoringException.NoVariance(blocks)
+        return (mean(second) - mean(first)) / sd
+    }
+
+    /** Steps 4 and 5, from latencies that steps 1 and 3 have already been applied to. */
+    private fun rawD(kept: Map<Int, List<Double>>, rules: TestDefinition.ScoringRules): Double =
+        when (rules.pooling ?: TestDefinition.ScoringRules.Pooling.PER_PAIR) {
+            TestDefinition.ScoringRules.Pooling.PER_PAIR ->
+                mean(rules.pairs.map { ratio(kept[it[0]].orEmpty(), kept[it[1]].orEmpty(), it, rules) })
+            TestDefinition.ScoringRules.Pooling.POOLED -> ratio(
+                first = rules.pairs.flatMap { kept[it[0]].orEmpty() },
+                second = rules.pairs.flatMap { kept[it[1]].orEmpty() },
+                blocks = rules.pairs.flatten(),
+                rules = rules,
+            )
+        }
+
+    /**
+     * The latencies the score is computed from: steps 1 and 3 applied to the
+     * blocks of the pairs. A block without trials is an empty list.
+     */
+    fun kept(latencies: Map<Int, List<Double>>, rules: TestDefinition.ScoringRules): Map<Int, List<Double>> {
+        val low = rules.dropBelowMs ?: Double.NEGATIVE_INFINITY
+        return rules.pairs.flatten().distinct().associateWith { number ->
+            latencies[number].orEmpty().filter { it <= rules.dropAboveMs && it >= low }
+        }
+    }
+
+    /**
+     * D of a part of a session's trials (every second trial, for example), in
+     * the reference direction. The same steps as [compute], without step 2:
+     * whether a session is valid is decided on all its trials, not on a part.
+     * Null when the part has too few trials for a score.
+     */
+    fun partial(
+        latencies: Map<Int, List<Double>>,
+        rules: TestDefinition.ScoringRules,
+        orientation: Double = 1.0,
+    ): Double? = try {
+        rawD(kept(latencies, rules), rules) * orientation
+    } catch (_: ScoringException) {
+        null
+    }
+
+    /**
+     * The ratio of each pair of blocks on its own, in the reference direction,
+     * in the order of the rules' pairs. Null for a pair with too few trials.
+     * With per-pair scoring, D is the mean of these.
+     */
+    fun pairRatios(
+        latencies: Map<Int, List<Double>>,
+        rules: TestDefinition.ScoringRules,
+        orientation: Double = 1.0,
+    ): List<Double?> {
+        val kept = kept(latencies, rules)
+        return rules.pairs.map { pair ->
+            try {
+                ratio(kept[pair[0]].orEmpty(), kept[pair[1]].orEmpty(), pair, rules) * orientation
+            } catch (_: ScoringException) {
+                null
+            }
+        }
     }
 
     /**

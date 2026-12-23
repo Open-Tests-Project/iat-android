@@ -29,6 +29,9 @@ tasks.test {
     // One test needs data that is not kept here, and is skipped without it:
     // see ScoringCheckTest.
     inputs.property("scoringCheck", System.getenv("IAT_SCORING_CHECK") ?: "")
+    // Set to a folder, the scripted example sessions and their tables are
+    // written there: see ExportExamplesTest.
+    inputs.property("writeExamples", System.getenv("IAT_WRITE_EXAMPLES") ?: "")
     testLogging {
         events("failed", "skipped")
         showStandardStreams = true

@@ -4,13 +4,17 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
+@Serializable
 enum class Side {
-    LEFT, RIGHT;
+    @SerialName("left") LEFT,
+
+    @SerialName("right") RIGHT;
 
     val other: Side get() = if (this == LEFT) RIGHT else LEFT
 }
 
 /** Which target and which attribute start on the left in a session. */
+@Serializable
 data class SideAssignment(
     /** Category ids for the slots T1 and T2. In a single-target test one of them is [EMPTY_SLOT]. */
     val targets: List<String>,

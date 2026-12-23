@@ -1,4 +1,10 @@
+@file:UseSerializers(StrictInt::class, StrictDouble::class)
+
 package com.zsimolabs.iat.core
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 
 /**
  * One run of a test, from the first instructions to the score.
@@ -33,11 +39,12 @@ class Session(val definition: TestDefinition, val plan: SessionPlan) {
         data object Ignored : ResponseOutcome
     }
 
+    @Serializable
     data class TrialRecord(
         val block: Int,
         val trial: Int,
         val stimulus: String,
-        val categoryId: String,
+        @SerialName("categoryID") val categoryId: String,
         val role: TestDefinition.Role,
         val correctSide: Side,
         /** When the stimulus appeared, in milliseconds since the session's first stimulus. */
