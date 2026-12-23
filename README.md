@@ -28,6 +28,9 @@ computer, with no device and no emulator.
 | `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials |
 | `Session.kt` | Runs a session: takes the time each word appeared and each answer was given, records every trial |
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
+| `SessionArchive.kt` | Keeps saved sessions in a folder, one file each, and reads them back newest first |
+| `ImportedTestStore.kt` | Keeps the test files a researcher brought in, one file each, with exactly the bytes that came |
+| `Folder.kt` | Writes a file so that it is never left half written |
 | `SessionRecord.kt` | A session as research data (`open-tests/iat-session`, version 1): the JSON file, the trials table, the sessions table with its quality figures, the codebook, and the split-half reliability of a sample |
 
 `iatcore/SPEC.md` describes the test file, the session, the scoring and
@@ -132,11 +135,13 @@ Android's backup. The app has to be built that way.
 ## Not here yet
 
 - **The app**: screens, timing on a real display, languages of the device.
-- **Keeping saved sessions on the device** and sharing the exported files:
-  the core makes the record and the tables, an app has to store and hand
-  them over.
-- **Keeping the files a researcher imported**, and the words for each
-  problem in Italian: the sentences are in English only, as on iOS.
+- **Where the saved sessions and the imported files are kept**, and
+  sharing what is exported: the core keeps both in the folders it is
+  given, and writes nowhere else. The app has to give it folders inside
+  its own storage, keep them out of Android's backup, and hand the
+  exported files over.
+- **The words for each problem in Italian**: the sentences are in English
+  only, as on iOS.
 - **The test editor.**
 - **The same plan from the same seed on both platforms.** A seed gives the
   same plan again here, but not the plan the iOS app builds from it.
@@ -157,6 +162,12 @@ Android's backup. The app has to be built that way.
   app reads the other's file.
 - A saved session that cannot be read gives one error with the reader's
   words; the Swift core passes on the error of its own JSON reader.
+- Deleting all saved sessions removes every session the archive lists,
+  whatever its file is called. The Swift core removes the files named by
+  the ids of those sessions, so a session kept under another name would
+  stay. Neither app writes such a file itself.
+- A test file kept in the store is not read at all when it is larger than
+  a test file may be.
 
 ## Licence
 

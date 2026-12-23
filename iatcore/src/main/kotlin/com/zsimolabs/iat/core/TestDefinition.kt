@@ -486,7 +486,8 @@ data class TestDefinition(
         const val MAX_TRIALS_PER_BLOCK = 400
         const val MAX_INTER_TRIAL_INTERVAL_MS = 5000
 
-        private val ID_PATTERN = Regex("[a-z0-9][a-z0-9-]{0,63}")
+        /** What an id may be: it becomes a file name. */
+        internal val ID_PATTERN = Regex("[a-z0-9][a-z0-9-]{0,63}")
         private val LANGUAGE_PATTERN = Regex("[a-z]{2,3}")
 
         /** Fields this version does not know are passed over, as the iOS core does. */
