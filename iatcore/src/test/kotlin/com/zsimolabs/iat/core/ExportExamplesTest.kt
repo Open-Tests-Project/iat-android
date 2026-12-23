@@ -72,6 +72,8 @@ class ExportExamplesTest {
         assertTrue(first.referencePairingFirst)
         assertEquals(1, first.quality.slowTrials)
         assertTrue(first.score!!.let { it.isValid && it.fastCount > 0 })
+        assertNull(first.environment.responseInput)
+        assertEquals(SessionRecord.ResponseInput.TOUCH, first.environment.input)
 
         val second = records.getValue("P-02, \"pilot\"")
         assertTrue(!second.referencePairingFirst && second.score!!.isValid)
@@ -87,6 +89,7 @@ class ExportExamplesTest {
 
         val single = records.getValue("P-03")
         assertEquals("", single.sides.targets.first())
+        assertEquals(SessionRecord.ResponseInput.KEYBOARD, single.environment.responseInput)
         assertEquals(TestDefinition.ScoringRules.Pooling.POOLED, single.scoring.pooling)
         assertTrue(single.score!!.trialCount < single.quality.trials - single.quality.slowTrials)
 
@@ -94,6 +97,7 @@ class ExportExamplesTest {
         assertNull(stopped.score)
         assertEquals("missingBlock(7)", stopped.scoreError)
         assertEquals(140, stopped.trials.size)
+        assertEquals(SessionRecord.ResponseInput.TOUCH, stopped.environment.responseInput)
     }
 }
 
@@ -122,6 +126,7 @@ private class Scripted(seed: Long) : Random() {
 
 private const val MS = 1_000_000L
 
+/** As the iOS app wrote it before a participant could answer with a keyboard: it does not say how. */
 private val iPhone = SessionRecord.Environment(
     app = "com.zsimolabs.iat", appVersion = "2.0", appBuild = "14",
     deviceModel = "iPhone17,3", system = "iOS", systemVersion = "26.2", displayHz = 120.0,
@@ -129,11 +134,20 @@ private val iPhone = SessionRecord.Environment(
     responseClock = "UITouch.timestamp at touch-down on the response button (same time base as the onset)",
 )
 
+private val iPadWithKeyboard = SessionRecord.Environment(
+    app = "com.zsimolabs.iat", appVersion = "2.1", appBuild = "15",
+    deviceModel = "iPad16,3", system = "iPadOS", systemVersion = "26.2", displayHz = 120.0,
+    onsetClock = "CADisplayLink.targetTimestamp of the first frame after the stimulus was set (resolution: one display frame)",
+    responseClock = "UIPress.timestamp at key-down of the E or I key of a hardware keyboard (same time base as the onset; the keyboard's own delay is not measured)",
+    responseInput = SessionRecord.ResponseInput.KEYBOARD,
+)
+
 private fun android(displayHz: Double?) = SessionRecord.Environment(
     app = "your.zsimolabs.iat", appVersion = "2.0", appBuild = "7",
     deviceModel = "Pixel 9", system = "Android", systemVersion = "16", displayHz = displayHz,
     onsetClock = "Choreographer frame time of the first frame after the stimulus was set (resolution: one display frame)",
     responseClock = "MotionEvent.getEventTimeNanos at touch-down on the response button (same time base as the onset)",
+    responseInput = SessionRecord.ResponseInput.TOUCH,
 )
 
 /**
@@ -219,7 +233,9 @@ fun exampleSessions(): List<SessionRecord> {
 
     // 1. An ordinary session of a study file, on an iPhone: the reference
     //    pairing first, a time point, a few wrong and hasty answers, and one
-    //    answer slower than ten seconds, which the score leaves out.
+    //    answer slower than ten seconds, which the score leaves out. It was
+    //    saved before a session said what it was answered with: the tables
+    //    say touch.
     val first = SessionPlan.create(
         study.definition, "en", null, study.study?.pairingOrder ?: PairingOrder.RANDOM, Scripted(11),
     )
@@ -231,7 +247,8 @@ fun exampleSessions(): List<SessionRecord> {
     val third = SessionPlan.create(coffeeTea, "en", null, PairingOrder.RANDOM, Scripted(13))
     // 4. A single-target test that starts with the target on the right, so
     //    that the left target is empty. One ratio for all blocks, and answers
-    //    under 400 ms left out of the score.
+    //    under 400 ms left out of the score. Answered on an iPad with a
+    //    hardware keyboard.
     val fourth = SessionPlan.create(
         singleTarget, "en", SideAssignment(listOf(SideAssignment.EMPTY_SLOT, "coffee"), listOf("good", "bad")),
         PairingOrder.RANDOM, Scripted(14),
@@ -262,13 +279,14 @@ fun exampleSessions(): List<SessionRecord> {
         record(
             played(singleTarget, fourth, seed = 24, easyIsReference = true, fast = 560, slow = 640,
                 wrongPercent = 5, hastyPercent = 6),
-            participant = "P-03", started = "2027-01-17T10:15:00.250Z", environment = iPhone,
+            participant = "P-03", started = "2027-01-17T10:15:00.250Z", environment = iPadWithKeyboard,
             id = "5B0C1E2A-0004-4A6B-9C3D-1F2E3A4B5C04",
         ),
         record(
             played(coffeeTea, fifth, seed = 25, easyIsReference = true, fast = 680, slow = 900,
                 wrongPercent = 7, stopAfterBlock = 6),
-            participant = "P-04", started = "2027-01-18T16:40:03.000Z", environment = iPhone,
+            participant = "P-04", started = "2027-01-18T16:40:03.000Z",
+            environment = iPhone.copy(appVersion = "2.1", appBuild = "15", responseInput = SessionRecord.ResponseInput.TOUCH),
             id = "5B0C1E2A-0005-4A6B-9C3D-1F2E3A4B5C05", timePoint = "2",
         ),
     )

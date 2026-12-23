@@ -80,6 +80,8 @@ What the tests hold the core to:
   `codebook.csv`. The core has to write each of them byte for byte, and to
   get every saved score again from the trials. The Swift core and a
   reference in Python, written apart from any app, write the same files.
+  One session was answered with a hardware keyboard, and one does not say
+  what it was answered with, which the tables give as touch.
   The five sessions are made by a script in `ExportExamplesTest`, which has
   to give exactly the saved ones;
 

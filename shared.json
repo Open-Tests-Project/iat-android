@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "0312bccdd4a071bbda853b8c5c777ff400ef4484",
+  "commit": "93a69251a9c8a779ba3abd0c6a997faab504d8df",
   "files": [
     {
       "from": "iat/spec.md",
@@ -55,22 +55,22 @@
     {
       "from": "iat/export/sessions.json",
       "to": "iatcore/src/test/resources/export/sessions.json",
-      "sha256": "99697fa963c18b226811633e8c16b6a938007c4b20e245b0c258b1d4b050ec08"
+      "sha256": "aa6ceb21955a6f93fabf44e6d545b609ee6ff4df6b8a01d688648815703f437a"
     },
     {
       "from": "iat/export/trials.csv",
       "to": "iatcore/src/test/resources/export/trials.csv",
-      "sha256": "b6ccf72b9e5b2126df0ebd473dd21c09e4bd3da31029f81862196198aa6e1fa9"
+      "sha256": "95c3c2d6938e1c136f7fea7195d62aab2ffaec9c72f95db6ecbd90bbb74da32a"
     },
     {
       "from": "iat/export/sessions.csv",
       "to": "iatcore/src/test/resources/export/sessions.csv",
-      "sha256": "e560f4c052c7aa13c8c8f5085e6e07b7fe2a1f28ddbe1a53b6fc4a8d6d622b0c"
+      "sha256": "94fa008f0b4163fd5fb6aa03c70a5877c107dcb6caa993b389372099730c5e8b"
     },
     {
       "from": "iat/export/codebook.csv",
       "to": "iatcore/src/test/resources/export/codebook.csv",
-      "sha256": "806fb9ef234a1e9301c2e63f09e16f88e32a07459a475759c5cac311114f717f"
+      "sha256": "53432740cb5b0aaf384d95c5953b77b1fc9cb689bc6d531f182128e4ca84fa9a"
     }
   ]
 }

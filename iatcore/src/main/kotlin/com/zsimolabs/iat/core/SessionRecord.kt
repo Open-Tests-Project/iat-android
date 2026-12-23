@@ -118,7 +118,26 @@ data class SessionRecord(
         val onsetClock: String,
         /** How responses were timestamped, in words. */
         val responseClock: String,
-    )
+        /**
+         * What the participant answered with. Missing in records written
+         * before there was a choice, which were all answered on the touch
+         * screen: read [input] for the value with that default.
+         */
+        val responseInput: ResponseInput? = null,
+    ) {
+        /** What the participant answered with; the touch screen when the record does not say. */
+        val input: ResponseInput get() = responseInput ?: ResponseInput.TOUCH
+    }
+
+    /** What a participant answers with. */
+    @Serializable
+    enum class ResponseInput(val id: String) {
+        /** The two buttons on the touch screen. */
+        @SerialName("touch") TOUCH("touch"),
+
+        /** Two keys of a hardware keyboard. */
+        @SerialName("keyboard") KEYBOARD("keyboard"),
+    }
 
     /** Seconds from the start to the end, from whole milliseconds. */
     val durationSeconds: Double get() = (finishedAt.toEpochMilli() - startedAt.toEpochMilli()) / 1000.0
@@ -310,7 +329,7 @@ data class SessionRecord(
             "session_id", "participant", "test_id", "test_version", "language", "started_at",
             "reference_pairing_first", "block", "block_scored", "block_left", "block_right",
             "trial", "stimulus", "category", "role", "correct_side",
-            "onset_ms", "first_latency_ms", "latency_ms", "errors", "time_point",
+            "onset_ms", "first_latency_ms", "latency_ms", "errors", "time_point", "response_input",
         )
 
         /**
@@ -323,7 +342,7 @@ data class SessionRecord(
             "duration_s", "reference_pairing_first", "left_target", "left_attribute",
             "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
             "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
-            "test_file_sha256", "time_point",
+            "test_file_sha256", "time_point", "response_input",
             "error_rate", "slow_trials", "mean_latency_ms", "d_odd", "d_even",
         ) + (1..maxOf(2, pairs)).map { "d_pair_$it" }
 
@@ -350,7 +369,7 @@ data class SessionRecord(
                         serialName(trial.correctSide),
                         fixed(trial.onsetMs, 1), fixed(trial.firstLatencyMs, 1),
                         fixed(trial.latencyMs, 1), trial.errors.toString(),
-                        record.timePoint ?: "",
+                        record.timePoint ?: "", record.environment.input.id,
                     )
                 }
             }
@@ -380,7 +399,7 @@ data class SessionRecord(
                     environment.deviceModel, environment.system, environment.systemVersion,
                     environment.displayHz?.let { fixed(it, 0) } ?: "",
                     environment.appVersion, environment.appBuild,
-                    record.test.fileSha256 ?: "", record.timePoint ?: "",
+                    record.test.fileSha256 ?: "", record.timePoint ?: "", environment.input.id,
                     six(quality.errorRate), quality.slowTrials.toString(),
                     quality.meanLatencyMs?.let { fixed(it, 1) } ?: "",
                     six(quality.dOdd), six(quality.dEven),
@@ -473,6 +492,7 @@ data class SessionRecord(
             "reference_pairing_first" to (CodebookEntry.Kind.FLAG to "1 when the first scored block paired the reference target with the reference attribute, 0 when it showed the reversed pairing first."),
             "errors" to (CodebookEntry.Kind.INTEGER to "Wrong responses. In the trials file: before the correct response of this trial. In the sessions file: in the whole session, all blocks."),
             "time_point" to (CodebookEntry.Kind.TEXT to "The researcher's label for when in the study the session took place (for example before, after, 2). Empty when none was set."),
+            "response_input" to (CodebookEntry.Kind.TEXT to "What the participant answered with: touch (the two buttons on the screen) or keyboard (two keys of a hardware keyboard)."),
         )
 
         private val trialsOnly: Map<String, Pair<CodebookEntry.Kind, String>> = mapOf(

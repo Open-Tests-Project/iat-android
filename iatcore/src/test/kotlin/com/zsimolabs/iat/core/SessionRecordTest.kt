@@ -59,6 +59,7 @@ class SessionRecordTest {
         assertTrue("\"categoryID\"" in text && "\"timePoint\": \"2\"" in text)
         // What is not there is left out, not written as null.
         assertTrue("null" !in record(finished()).toJson())
+        assertTrue("responseInput" !in text, "a record that does not say what it was answered with stays so")
 
         val later = record.copy(id = UUID.randomUUID(), startedAt = start.plusSeconds(60))
         assertEquals(listOf(record, later), SessionRecord.loadAll(SessionRecord.jsonArray(listOf(later, record))))
@@ -161,6 +162,36 @@ class SessionRecordTest {
         // A clock that was set back during the session.
         assertEquals("-0.2", SessionRecord.tenths(-250))
         assertEquals("-0.3", SessionRecord.tenths(-251))
+    }
+
+    @Test
+    fun theTablesSayWhatASessionWasAnsweredWith() {
+        val session = finished()
+        fun input(environment: SessionRecord.Environment): List<String> {
+            val record = SessionRecord.of(session, "P", start, start.plusSeconds(200), environment)
+            val trial = SessionRecord.trialsCsv(listOf(record)).lines()[1].split(",")
+            val row = SessionRecord.sessionsCsv(listOf(record)).lines()[1].split(",")
+            return listOf(
+                trial[SessionRecord.trialColumns.indexOf("response_input")],
+                row[SessionRecord.sessionColumns().indexOf("response_input")],
+            )
+        }
+        // A session saved before there was a choice was answered by touch.
+        assertEquals(listOf("touch", "touch"), input(environment))
+        assertEquals(listOf("touch", "touch"), input(environment.copy(responseInput = SessionRecord.ResponseInput.TOUCH)))
+        assertEquals(
+            listOf("keyboard", "keyboard"),
+            input(environment.copy(responseInput = SessionRecord.ResponseInput.KEYBOARD)),
+        )
+        assertEquals("response_input", SessionRecord.trialColumns.last())
+        val text = SessionRecord.of(
+            session, "P", start, start.plusSeconds(200),
+            environment.copy(responseInput = SessionRecord.ResponseInput.KEYBOARD),
+        ).toJson()
+        assertTrue("\"responseInput\": \"keyboard\"" in text)
+        assertFailsWith<SessionRecordException.Unreadable> {
+            SessionRecord.load(text.replace("\"keyboard\"", "\"voice\""))
+        }
     }
 
     @Test
