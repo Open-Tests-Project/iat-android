@@ -30,9 +30,8 @@ computer, with no device and no emulator.
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
 | `SessionRecord.kt` | A session as research data (`open-tests/iat-session`, version 1): the JSON file, the trials table, the sessions table with its quality figures, the codebook, and the split-half reliability of a sample |
 
-`iatcore/SPEC.md` describes the formats and the scoring. It is the shared
-description, written beside the Swift core, so its code examples are in
-Swift; the rules are the same here.
+`iatcore/SPEC.md` describes the test file, the session, the scoring and
+what is saved. It is the shared description, the same for every platform.
 
 ```kotlin
 val definition = TestDefinition.bundled("gender-career")

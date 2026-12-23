@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "93a69251a9c8a779ba3abd0c6a997faab504d8df",
+  "commit": "e7180735dde0c46ab2695e8a245b20c473a0f4ad",
   "files": [
     {
       "from": "iat/spec.md",
       "to": "iatcore/SPEC.md",
-      "sha256": "26ac96fb1bf4c4efce8293a7f9ed86709e1a069f5fa6e9dfbe840830b7cb0f1a"
+      "sha256": "2272497351acb2ea8f5a7aef488c3a3b6ac529511331d6935a01a03fe408ed4a"
     },
     {
       "from": "iat/definitions/flowers-insects.json",
