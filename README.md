@@ -28,6 +28,7 @@ computer, with no device and no emulator.
 | `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials |
 | `Session.kt` | Runs a session: takes the time each word appeared and each answer was given, records every trial |
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
+| `TestDraft.kt` | A test being written in an editor, from a blank test, a copy or a test that exists: the id follows the name, a category's id its label, the result texts the labels; what is still to put right; the file to save |
 | `SessionArchive.kt` | Keeps saved sessions in a folder, one file each, and reads them back newest first |
 | `ImportedTestStore.kt` | Keeps the test files a researcher brought in, one file each, with exactly the bytes that came |
 | `Folder.kt` | Writes a file so that it is never left half written |
@@ -142,7 +143,12 @@ Android's backup. The app has to be built that way.
   exported files over.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
-- **The test editor.**
+- **The editor's screens.** The core has the editor's rules, and the 47
+  shared cases of `draft-cases.json` hold it to what the iOS editor does.
+- **A test's name in another script than the Latin one.** The iOS app turns
+  it into Latin letters, with the system's rules, to make the id. Plain
+  Kotlin has no such rules, so here such a name gives `new-test`; an app on
+  Android can use the system's transliteration before it sets the id.
 - **The same plan from the same seed on both platforms.** A seed gives the
   same plan again here, but not the plan the iOS app builds from it.
 
@@ -162,6 +168,9 @@ Android's backup. The app has to be built that way.
   app reads the other's file.
 - A saved session that cannot be read gives one error with the reader's
   words; the Swift core passes on the error of its own JSON reader.
+- A test file written by the editor has its fields in the order of the
+  alphabet, as on iOS, but not the same bytes: the two write spaces and
+  some numbers in their own way. Read back, the values are the same.
 - Deleting all saved sessions removes every session the archive lists,
   whatever its file is called. The Swift core removes the files named by
   the ids of those sessions, so a session kept under another name would

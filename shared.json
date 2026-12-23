@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "e7180735dde0c46ab2695e8a245b20c473a0f4ad",
+  "commit": "8d871a598d6e8554a83b6e5eb587388f278390d4",
   "files": [
     {
       "from": "iat/spec.md",
       "to": "iatcore/SPEC.md",
-      "sha256": "2272497351acb2ea8f5a7aef488c3a3b6ac529511331d6935a01a03fe408ed4a"
+      "sha256": "e4d74c349650b0a001d3d7b022102d1389d0beda5c57a8da7c80db4a472ff0bf"
     },
     {
       "from": "iat/definitions/flowers-insects.json",
@@ -71,6 +71,21 @@
       "from": "iat/export/codebook.csv",
       "to": "iatcore/src/test/resources/export/codebook.csv",
       "sha256": "53432740cb5b0aaf384d95c5953b77b1fc9cb689bc6d531f182128e4ca84fa9a"
+    },
+    {
+      "from": "iat/templates/standard.json",
+      "to": "iatcore/src/main/resources/iat-templates/standard.json",
+      "sha256": "b37fc18f7bb84ff795e1c989b4c540a2e1b485feb513a69736bcfdee408fffa6"
+    },
+    {
+      "from": "iat/templates/single-target.json",
+      "to": "iatcore/src/main/resources/iat-templates/single-target.json",
+      "sha256": "17f6e942ba5c75fdbcb47bfe8610da277fd052bc593df57be61bf69c20ab6496"
+    },
+    {
+      "from": "iat/cases/draft-cases.json",
+      "to": "iatcore/src/test/resources/draft-cases.json",
+      "sha256": "ef062485536c26836d2791ea92210868132b6e6c623ee1741585bd4de4c7055b"
     }
   ]
 }
