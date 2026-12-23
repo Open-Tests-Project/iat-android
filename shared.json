@@ -1,0 +1,51 @@
+{
+  "repository": "open-tests-spec",
+  "commit": "eb0221fdaf179168f7fb26650b14a3ed21134561",
+  "files": [
+    {
+      "from": "iat/spec.md",
+      "to": "iatcore/SPEC.md",
+      "sha256": "cca4cc5db9ea93c5a0dc710d62809cc5979843447925f266619637c32945a172"
+    },
+    {
+      "from": "iat/definitions/flowers-insects.json",
+      "to": "iatcore/src/main/resources/iat-definitions/flowers-insects.json",
+      "sha256": "8a1abfd2c55151bd87324dc9329391f4810548721349f047e5782b3ffa969000"
+    },
+    {
+      "from": "iat/definitions/gender-career.json",
+      "to": "iatcore/src/main/resources/iat-definitions/gender-career.json",
+      "sha256": "89e84eabfd76edac5791478145fafa0257569e423b5feeeb63a658652a75558e"
+    },
+    {
+      "from": "iat/definitions/gender-science.json",
+      "to": "iatcore/src/main/resources/iat-definitions/gender-science.json",
+      "sha256": "b2c4c4822a7d8a385acbe9c065cd8889ccc65e70d5cb53c5120890c47d943044"
+    },
+    {
+      "from": "iat/vectors/dscore-vectors.json",
+      "to": "iatcore/src/test/resources/dscore-vectors.json",
+      "sha256": "0c25c9823d5989ca26bb5cb42c413166d7c797a7305b1eb022409357c3ffcf4d"
+    },
+    {
+      "from": "iat/examples/coffee-tea.json",
+      "to": "iatcore/src/test/resources/examples/coffee-tea.json",
+      "sha256": "d7fa0f8e17b83d3ad875c2249e65e8218c033273d04d886189c0923604a3ca27"
+    },
+    {
+      "from": "iat/examples/coffee-tea-study.json",
+      "to": "iatcore/src/test/resources/examples/coffee-tea-study.json",
+      "sha256": "7a72ede6e1632c28182b01c8582f2786e27630b0b097fa0fb3b5ea7972bd1ed2"
+    },
+    {
+      "from": "iat/examples/coffee-single-target.json",
+      "to": "iatcore/src/test/resources/examples/coffee-single-target.json",
+      "sha256": "1a7b46f751cfe84f712be69efb31b772d78db48ddb0d74c9e2ca928641318ebe"
+    },
+    {
+      "from": "scripts/shared_files.py",
+      "to": "scripts/shared_files.py",
+      "sha256": "15c5caec3f99a47cc3babf404d399125571ca8781d8929364bab8160d0f4a7a1"
+    }
+  ]
+}

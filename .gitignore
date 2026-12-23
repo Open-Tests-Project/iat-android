@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Gradle
+.gradle/
+build/
+
+# Kotlin
+.kotlin/
+
+# Android Studio and IntelliJ
+.idea/
+*.iml
+local.properties
