@@ -139,7 +139,7 @@ class DraftCasesTest {
 
     @Test
     fun everyDraftEndsAsItsCaseSays() {
-        assertEquals(74, cases.size)
+        assertEquals(77, cases.size)
         val wrong = mutableListOf<String>()
         for (case in cases) {
             val name = case.text("name")
@@ -173,14 +173,14 @@ class DraftCasesTest {
     @Test
     fun aNameGivesTheIdTheCasesSay() {
         val slugs = shared.getValue("slugs").jsonArray.map { it.jsonObject }
-        assertEquals(17, slugs.size)
+        assertEquals(19, slugs.size)
         assertEquals(slugs.map { it.text("slug") }, slugs.map { TestDraft.slug(it.text("text")) })
     }
 
     @Test
     fun aTypedListHoldsTheWordsTheCasesSay() {
         val lists = shared.getValue("words").jsonArray.map { it.jsonObject }
-        assertEquals(6, lists.size)
+        assertEquals(11, lists.size)
         assertEquals(lists.map { it.texts("words") }, lists.map { TestDraft.words(it.text("text")) })
     }
 

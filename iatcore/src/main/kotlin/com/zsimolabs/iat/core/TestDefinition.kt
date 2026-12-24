@@ -334,7 +334,7 @@ data class TestDefinition(
         if (!ID_PATTERN.matches(id)) {
             add(Problem.Code.INVALID_ID, "the id “$id” must be 1 to 64 lowercase letters, digits or hyphens, starting with a letter or digit")
         }
-        if (version.isBlank()) add(Problem.Code.MISSING_VERSION, "the version is empty")
+        if (version.isBlankText()) add(Problem.Code.MISSING_VERSION, "the version is empty")
 
         if (targets.size !in 1..2 || attributes.size != 2) {
             add(Problem.Code.WRONG_CATEGORIES, "a test needs one or two target categories and exactly two attribute categories")
@@ -359,7 +359,7 @@ data class TestDefinition(
                 "no texts for the default language $defaultLanguage", "language" to defaultLanguage,
             )
         }
-        if (name[defaultLanguage].isNullOrBlank()) {
+        if (name[defaultLanguage]?.isBlankText() != false) {
             add(
                 Problem.Code.MISSING_NAME,
                 "the test has no name in the default language $defaultLanguage", "language" to defaultLanguage,
@@ -375,7 +375,7 @@ data class TestDefinition(
                 )
             }
             for (category in categories) {
-                if (category.label[language].isNullOrBlank()) {
+                if (category.label[language]?.isBlankText() != false) {
                     add(
                         Problem.Code.MISSING_LABEL, "category ${category.id} has no label in $language",
                         "category" to category.id, "language" to language,
@@ -388,7 +388,7 @@ data class TestDefinition(
                         "category" to category.id, "language" to language,
                     )
                 }
-                if (words.any { it.isBlank() }) {
+                if (words.any { it.isBlankText() }) {
                     add(
                         Problem.Code.EMPTY_STIMULUS, "category ${category.id} has an empty stimulus in $language",
                         "category" to category.id, "language" to language,
@@ -426,7 +426,7 @@ data class TestDefinition(
                     "$language needs ${2 * scoring.thresholds.size + 1} interpretation texts", "language" to language,
                 )
             }
-            if (text.title.isBlank() || text.start.isBlank() || text.continueText.isBlank()) {
+            if (text.title.isBlankText() || text.start.isBlankText() || text.continueText.isBlankText()) {
                 add(
                     Problem.Code.MISSING_TITLE_OR_BUTTONS,
                     "$language needs a title and the texts of the start and continue buttons", "language" to language,

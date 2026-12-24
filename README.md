@@ -80,8 +80,8 @@ What the tests hold the core to:
   an independent Python implementation. The iOS tests use the same file.
 - **The three bundled tests and the four shared examples** are read and
   found valid.
-- **The shared cases** (`definition-cases.json`): 148 test and study files,
-  113 to refuse and 35 to accept, 57 of them about pictures. For each one the core has to find exactly
+- **The shared cases** (`definition-cases.json`): 152 test and study files,
+  116 to refuse and 36 to accept, 57 of them about pictures. For each one the core has to find exactly
   the listed problems, by code and by place, and no other. The Swift core
   finds the same ones.
 - **The shared saved sessions** (`export/sessions.json`): five sessions and
@@ -163,7 +163,7 @@ Android's backup. The app has to be built that way.
   exported files over.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
-- **The editor's screens.** The core has the editor's rules, and the 74
+- **The editor's screens.** The core has the editor's rules, and the 77
   shared cases of `draft-cases.json` hold it to what the iOS editor does.
 - **Drawing a picture.** The core checks the bytes of a test's pictures
   and gives a session their names; it cannot draw. The app has to pass its

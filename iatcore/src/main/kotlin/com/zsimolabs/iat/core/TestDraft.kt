@@ -260,7 +260,7 @@ class TestDraft private constructor(
         val stored = definition.pictures.orEmpty()
         val current = stored[picture] ?: return
         if (language !in definition.texts) return
-        val description = current.description.orEmpty().let { if (text.isBlank()) it - language else it + (language to text) }
+        val description = current.description.orEmpty().let { if (text.isBlankText()) it - language else it + (language to text) }
         definition = definition.copy(pictures = stored + (picture to current.copy(description = description.ifEmpty { null })))
     }
 
@@ -290,7 +290,7 @@ class TestDraft private constructor(
     }
 
     /** The optional description of the test. An empty one is left out of the file. */
-    fun setAbout(about: String, language: String) = changeTexts(language) { it.copy(about = about.takeUnless(String::isBlank)) }
+    fun setAbout(about: String, language: String) = changeTexts(language) { it.copy(about = about.takeUnless { it.isBlankText() }) }
 
     fun setInstructions(text: String, block: Int, language: String) = changeTexts(language) {
         if (block !in it.instructions.indices) it else it.copy(instructions = it.instructions.replaced(block, text))
@@ -321,7 +321,7 @@ class TestDraft private constructor(
     fun writeResultTexts(language: String): Boolean {
         val patterns = patterns(language) ?: return false
         if (language !in definition.texts) return false
-        fun label(category: TestDefinition.Category?) = category?.label?.get(language).orEmpty().trim(::isSpace)
+        fun label(category: TestDefinition.Category?) = category?.label?.get(language).orEmpty().trim { it.isSpace() }
         val reference = definition.reference
         val values = mapOf(
             "{target}" to label(definition.category(reference.target)),
@@ -406,8 +406,8 @@ class TestDraft private constructor(
             languages.filterNot(::isLanguageCode).mapTo(issues) { Issue.InvalidLanguage(it) }
             for (language in languages) {
                 val isDefault = language == definition.defaultLanguage
-                if (definition.texts[language]?.title.orEmpty().isBlank() ||
-                    (isDefault && definition.name[language].orEmpty().isBlank())
+                if (definition.texts[language]?.title.orEmpty().isBlankText() ||
+                    (isDefault && definition.name[language].orEmpty().isBlankText())
                 ) {
                     issues += Issue.NoName(language)
                 }
@@ -417,13 +417,13 @@ class TestDraft private constructor(
             } else if (canChangeId && definition.id in takenIds) {
                 issues += Issue.IdTaken
             }
-            if (definition.version.isBlank()) issues += Issue.NoVersion
+            if (definition.version.isBlankText()) issues += Issue.NoVersion
             for (language in languages) {
                 val owner = mutableMapOf<String, Int>()
                 definition.categories.forEachIndexed { index, category ->
-                    if (category.label[language].orEmpty().isBlank()) issues += Issue.NoLabel(index, language)
+                    if (category.label[language].orEmpty().isBlankText()) issues += Issue.NoLabel(index, language)
                     val words = category.stimuli[language].orEmpty()
-                    if ((words.isEmpty() && category.pictures.isNullOrEmpty()) || words.any(String::isBlank)) {
+                    if ((words.isEmpty() && category.pictures.isNullOrEmpty()) || words.any { it.isBlankText() }) {
                         issues += Issue.NoWords(index, language)
                     }
                     for (word in words) {
@@ -437,7 +437,7 @@ class TestDraft private constructor(
                     }
                 }
                 val texts = definition.texts[language]
-                if (texts != null && (texts.start.isBlank() || texts.continueText.isBlank())) issues += Issue.NoButtonText(language)
+                if (texts != null && (texts.start.isBlankText() || texts.continueText.isBlankText())) issues += Issue.NoButtonText(language)
             }
             val words = allWords
             definition.pictures.orEmpty().keys.sorted().filter { it in words }.mapTo(issues) { Issue.PictureNamedAsWord(it) }
@@ -463,21 +463,21 @@ class TestDraft private constructor(
             formatVersion = if (definition.hasPictures) TestDefinition.PICTURE_FORMAT_VERSION else TestDefinition.SUPPORTED_FORMAT_VERSION,
             pictures = definition.pictures.takeIf { definition.hasPictures }?.mapValues { (_, picture) ->
                 val description = picture.description ?: return@mapValues picture
-                val kept = description.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() }
+                val kept = description.mapValues { it.value.trimmed() }.filterValues { it.isNotEmpty() }
                 // A picture that came with an empty description stays as it came.
                 picture.copy(description = if (kept.isEmpty() && description.isNotEmpty()) null else kept)
             },
-            version = definition.version.trim(),
-            license = definition.license.trim(),
-            name = definition.name.mapValues { it.value.trim() },
+            version = definition.version.trimmed(),
+            license = definition.license.trimmed(),
+            name = definition.name.mapValues { it.value.trimmed() },
             categories = definition.categories.map { category ->
                 category.copy(
-                    label = category.label.mapValues { it.value.trim() },
-                    stimuli = category.stimuli.mapValues { words -> words.value.map(String::trim) },
+                    label = category.label.mapValues { it.value.trimmed() },
+                    stimuli = category.stimuli.mapValues { words -> words.value.map { it.trimmed() } },
                     pictures = category.pictures.takeIf { definition.hasPictures },
                 )
             },
-            texts = definition.texts.mapValues { it.value.copy(title = it.value.title.trim()) },
+            texts = definition.texts.mapValues { it.value.copy(title = it.value.title.trimmed()) },
         )
 
     /** The file of the test, ready to be kept or shared. */
@@ -595,7 +595,7 @@ class TestDraft private constructor(
          * The words of a list someone typed or pasted: one on each line, or
          * separated by commas or semicolons.
          */
-        fun words(text: String): List<String> = text.split(LIST_BREAK).map { it.trim(::isSpace) }.filter { it.isNotEmpty() }
+        fun words(text: String): List<String> = text.split(LIST_BREAK).map { it.trim { it.isSpace() } }.filter { it.isNotEmpty() }
 
         /**
          * Lowercase letters, digits and hyphens made from a name: "Tè e
@@ -625,10 +625,6 @@ class TestDraft private constructor(
             }
             return slug.toString()
         }
-
-        /** A space or a tab, not a line break. */
-        private fun isSpace(character: Char) = character == '\t' || Character.isSpaceChar(character) &&
-            character != '\u2028' && character != '\u2029'
     }
 }
 

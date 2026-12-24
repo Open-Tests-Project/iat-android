@@ -280,7 +280,7 @@ data class SessionRecord(
                 formatVersion = CURRENT_FORMAT_VERSION,
                 id = id,
                 participant = participant,
-                timePoint = timePoint?.trim()?.ifEmpty { null },
+                timePoint = timePoint?.trimmed()?.ifEmpty { null },
                 startedAt = Timestamp.rounded(startedAt),
                 finishedAt = Timestamp.rounded(finishedAt),
                 test = Test(
