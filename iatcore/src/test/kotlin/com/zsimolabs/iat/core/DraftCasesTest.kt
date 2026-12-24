@@ -114,7 +114,7 @@ class DraftCasesTest {
 
     @Test
     fun everyDraftEndsAsItsCaseSays() {
-        assertEquals(48, cases.size)
+        assertEquals(53, cases.size)
         val wrong = mutableListOf<String>()
         for (case in cases) {
             val name = case.text("name")

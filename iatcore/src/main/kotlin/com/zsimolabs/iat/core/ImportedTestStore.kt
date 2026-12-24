@@ -18,11 +18,12 @@ class ImportedTestStore(val directory: File, val reservedIds: Set<String> = empt
     /**
      * Checks the file and keeps it, replacing an earlier one with the same
      * id. A file with a problem is not kept: [TestFileException] says
-     * everything that is wrong with it.
+     * everything that is wrong with it. [canShow] says whether the device
+     * can draw a picture, given its file; see [TestFile.read].
      */
     @Throws(IOException::class)
-    fun add(bytes: ByteArray): ImportedTest {
-        val test = TestFile.read(bytes, reservedIds)
+    fun add(bytes: ByteArray, canShow: ((ByteArray) -> Boolean)? = null): ImportedTest {
+        val test = TestFile.read(bytes, reservedIds, canShow)
         writeWhole(file(test.id), bytes)
         return test
     }

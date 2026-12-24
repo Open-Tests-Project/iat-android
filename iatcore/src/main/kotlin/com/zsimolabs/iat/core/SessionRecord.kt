@@ -497,7 +497,7 @@ data class SessionRecord(
             "block_left" to (CodebookEntry.Kind.TEXT to "Identifiers of the categories shown on the left in this block, joined by +."),
             "block_right" to (CodebookEntry.Kind.TEXT to "Identifiers of the categories shown on the right in this block, joined by +."),
             "trial" to (CodebookEntry.Kind.INTEGER to "Position of the trial in its block, from 1."),
-            "stimulus" to (CodebookEntry.Kind.TEXT to "The word that was shown."),
+            "stimulus" to (CodebookEntry.Kind.TEXT to "The word that was shown, or the name of the picture."),
             "category" to (CodebookEntry.Kind.TEXT to "Identifier of the category the word belongs to."),
             "role" to (CodebookEntry.Kind.TEXT to "Whether that category is a target or an attribute."),
             "correct_side" to (CodebookEntry.Kind.TEXT to "The side of the correct response: left or right."),

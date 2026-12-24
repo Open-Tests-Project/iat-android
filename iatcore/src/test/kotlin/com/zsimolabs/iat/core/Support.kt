@@ -4,8 +4,11 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.Base64
 import kotlin.random.Random
 
 /** The text of a file in the tests' resources. */
@@ -52,11 +55,22 @@ fun changedAt(document: JsonElement, path: List<String>, new: JsonElement?): Jso
     return JsonObject(members)
 }
 
-/** One change of a shared case: `set` with `to`, `remove`, or `copy` with `to`, each at a JSON Pointer. */
+/**
+ * One change of a shared case: `set` with `to`, `remove`, or `copy` with
+ * `to`, each at a JSON Pointer; or `set` with `toBase64`, which puts there
+ * the base64 of the bytes written in hexadecimal followed by so many bytes
+ * of zero.
+ */
 fun changed(document: JsonElement, change: JsonObject): JsonElement {
     val copy = change["copy"]
     val set = change["set"]
+    val made = change["toBase64"]?.jsonObject
     return when {
+        set != null && made != null -> {
+            val start = made.getValue("hex").jsonPrimitive.content.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+            val bytes = start + ByteArray(made.getValue("zeros").jsonPrimitive.int)
+            changedAt(document, pointerSteps(set.jsonPrimitive.content), JsonPrimitive(Base64.getEncoder().encodeToString(bytes)))
+        }
         copy != null -> changedAt(
             document, pointerSteps(change.getValue("to").jsonPrimitive.content),
             valueAt(document, pointerSteps(copy.jsonPrimitive.content)),

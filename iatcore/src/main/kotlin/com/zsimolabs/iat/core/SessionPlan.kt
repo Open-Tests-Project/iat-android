@@ -181,7 +181,7 @@ data class SessionPlan(
                 if (proportions != null && targetSide != null) {
                     // Mini-blocks with fixed numbers of each kind, each shuffled on its own.
                     // A category's shuffled stimuli run on from one mini-block to the next.
-                    val words = slots.map { it.first.stimuli.getValue(chosenLanguage).shuffled(random) }
+                    val words = slots.map { definition.stimuli(it.first, chosenLanguage).shuffled(random) }
                     val used = IntArray(slots.size)
                     repeat(block.trials / proportions.total) {
                         val mini = mutableListOf<Trial>()
@@ -206,7 +206,7 @@ data class SessionPlan(
                 } else {
                     val share = block.trials / slots.size
                     for ((category, side) in slots) {
-                        val words = category.stimuli.getValue(chosenLanguage).shuffled(random)
+                        val words = definition.stimuli(category, chosenLanguage).shuffled(random)
                         for (i in 0 until share) {
                             trials += Trial(
                                 stimulus = words[i % words.size],

@@ -70,7 +70,8 @@ class TestFileException(val problems: List<Problem>) : Exception(problems.joinTo
 
 /** Reads a file a researcher supplied: a test definition or a study file. */
 object TestFile {
-    const val MAX_FILE_BYTES = 1_048_576
+    /** 10 MB: room for a test with pictures. */
+    const val MAX_FILE_BYTES = 10_485_760
 
     /**
      * Reads the file and checks it completely. Throws [TestFileException]
@@ -78,13 +79,18 @@ object TestFile {
      * all, or is of another kind or version, has that one problem.
      *
      * [reservedIds] are ids the file may not use, such as those of the
-     * tests that come with the app.
+     * tests that come with the app. [canShow] says whether the device can
+     * draw a picture, given its file; see [TestDefinition.problems].
      */
-    fun read(bytes: ByteArray, reservedIds: Set<String> = emptySet()): ImportedTest {
+    fun read(
+        bytes: ByteArray,
+        reservedIds: Set<String> = emptySet(),
+        canShow: ((ByteArray) -> Boolean)? = null,
+    ): ImportedTest {
         if (bytes.size > MAX_FILE_BYTES) {
             fail(
                 Problem.Code.TOO_LARGE,
-                "The file is too large (${bytes.size / 1024} KB). A test file may be up to ${MAX_FILE_BYTES / 1024} KB.",
+                "The file is too large (${bytes.size / 1024} KB). A test file may be up to ${MAX_FILE_BYTES / 1_048_576} MB.",
             )
         }
         val top = try {
@@ -100,11 +106,13 @@ object TestFile {
         val version = (top["formatVersion"] as? JsonPrimitive)?.takeIf { !it.isString }
             ?.let { it.booleanOrNull?.let { flag -> if (flag) 1 else 0 } ?: it.doubleOrNull?.toInt() }
 
-        fun checkVersion(supported: Int) {
-            if (version != supported) {
+        fun checkVersion(supported: IntRange) {
+            if (version == null || version !in supported) {
+                val reads = if (supported.first == supported.last) "version ${supported.first}"
+                else "versions ${supported.first} and ${supported.last}"
                 fail(
                     Problem.Code.UNSUPPORTED_VERSION,
-                    "This app reads version $supported of “$format”; the file is version ${version ?: 0}.",
+                    "This app reads $reads of “$format”; the file is version ${version ?: 0}.",
                     "format" to format!!, "version" to (version ?: 0),
                 )
             }
@@ -114,11 +122,11 @@ object TestFile {
         var study: StudySettings? = null
         when (format) {
             TestDefinition.FORMAT -> {
-                checkVersion(TestDefinition.SUPPORTED_FORMAT_VERSION)
+                checkVersion(TestDefinition.FORMAT_VERSIONS)
                 definition = decode { TestDefinition.json.decodeFromJsonElement(TestDefinition.serializer(), top) }
             }
             StudyFile.FORMAT -> {
-                checkVersion(StudyFile.SUPPORTED_FORMAT_VERSION)
+                checkVersion(StudyFile.SUPPORTED_FORMAT_VERSION..StudyFile.SUPPORTED_FORMAT_VERSION)
                 val file = decode { TestDefinition.json.decodeFromJsonElement(StudyFile.serializer(), top) }
                 definition = file.definition
                 study = file.settings
@@ -132,13 +140,14 @@ object TestFile {
         }
 
         val problems = mutableListOf<Problem>()
-        if (definition.format != TestDefinition.FORMAT || definition.formatVersion != TestDefinition.SUPPORTED_FORMAT_VERSION) {
+        if (definition.format != TestDefinition.FORMAT || definition.formatVersion !in TestDefinition.FORMAT_VERSIONS) {
             problems += Problem(
                 Problem.Code.STUDY_DEFINITION_FORMAT,
-                "the definition inside the study must be “${TestDefinition.FORMAT}” version ${TestDefinition.SUPPORTED_FORMAT_VERSION}",
+                "the definition inside the study must be “${TestDefinition.FORMAT}” version " +
+                    "${TestDefinition.FORMAT_VERSIONS.first} or ${TestDefinition.FORMAT_VERSIONS.last}",
             )
         }
-        problems += definition.problems()
+        problems += definition.problems(canShow)
         if (definition.id in reservedIds) {
             problems += Problem(
                 Problem.Code.RESERVED_ID,

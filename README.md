@@ -22,7 +22,7 @@ computer, with no device and no emulator.
 
 | File | What it does |
 |---|---|
-| `TestDefinition.kt` | A test file (`open-tests/iat-definition`, version 1), with two targets or one, and everything that can be wrong with it |
+| `TestDefinition.kt` | A test file (`open-tests/iat-definition`, versions 1 and 2), with two targets or one, with words or pictures to sort, and everything that can be wrong with it |
 | `TestFile.kt` | Reads a file a researcher wrote, a test or a study (`open-tests/iat-study`), and reports every problem at once |
 | `Problem.kt` | A problem: its code and values, the same on every platform, and a sentence in English |
 | `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials |
@@ -73,10 +73,10 @@ What the tests hold the core to:
 - **The shared scoring vectors** (`dscore-vectors.json`): nine sessions with
   the score each must give and sixteen scores with their bands, computed by
   an independent Python implementation. The iOS tests use the same file.
-- **The three bundled tests and the three shared examples** are read and
+- **The three bundled tests and the four shared examples** are read and
   found valid.
-- **The shared cases** (`definition-cases.json`): 91 test and study files,
-  71 to refuse and 20 to accept. For each one the core has to find exactly
+- **The shared cases** (`definition-cases.json`): 148 test and study files,
+  113 to refuse and 35 to accept, 57 of them about pictures. For each one the core has to find exactly
   the listed problems, by code and by place, and no other. The Swift core
   finds the same ones.
 - **The shared saved sessions** (`export/sessions.json`): five sessions and
@@ -150,8 +150,17 @@ Android's backup. The app has to be built that way.
   exported files over.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
-- **The editor's screens.** The core has the editor's rules, and the 48
+- **The editor's screens.** The core has the editor's rules, and the 53
   shared cases of `draft-cases.json` hold it to what the iOS editor does.
+- **Drawing a picture.** The core checks the bytes of a test's pictures
+  and gives a session their names; it cannot draw. The app has to pass its
+  decoder to `TestFile.read` and `ImportedTestStore.add` as `canShow`, so
+  that a picture the device cannot draw refuses the file
+  (`unreadablePicture`); decode a session's pictures before its first
+  block, never during a trial, to no more than the size they are shown at;
+  and show each one whole, with its proportions, in a frame of one size.
+  The editor keeps a test's pictures and has no step that adds or removes
+  one.
 - **A test's name in another script than the Latin one.** The iOS app turns
   it into Latin letters, with the system's rules, to make the id. Plain
   Kotlin has no such rules, so here such a name gives `new-test`; an app on
@@ -178,6 +187,11 @@ Android's backup. The app has to be built that way.
 - A test file written by the editor has its fields in the order of the
   alphabet, as on iOS, but not the same bytes: the two write spaces and
   some numbers in their own way. Read back, the values are the same.
+- A test of version 2 whose lists of pictures are all empty is written by
+  the editor as version 1 without those lists, so the file can be read
+  again. The Swift editor (at `3f0a30b`) writes version 1 and keeps the
+  empty lists, which a file of version 1 may not have. No shared case has
+  such a test.
 - Deleting all saved sessions removes every session the archive lists,
   whatever its file is called. The Swift core removes the files named by
   the ids of those sessions, so a session kept under another name would

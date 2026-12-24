@@ -311,7 +311,9 @@ class TestDraft private constructor(
                 definition.categories.forEachIndexed { index, category ->
                     if (category.label[language].orEmpty().isBlank()) issues += Issue.NoLabel(index, language)
                     val words = category.stimuli[language].orEmpty()
-                    if (words.isEmpty() || words.any(String::isBlank)) issues += Issue.NoWords(index, language)
+                    if ((words.isEmpty() && category.pictures.isNullOrEmpty()) || words.any(String::isBlank)) {
+                        issues += Issue.NoWords(index, language)
+                    }
                     for (word in words) {
                         val other = owner[word]
                         if (other == index) {
@@ -342,6 +344,10 @@ class TestDraft private constructor(
      */
     val cleanDefinition: TestDefinition
         get() = definition.copy(
+            // A test without pictures is written as version 1, which every app reads,
+            // and then without the empty lists a file of version 1 may not have.
+            formatVersion = if (definition.hasPictures) TestDefinition.PICTURE_FORMAT_VERSION else TestDefinition.SUPPORTED_FORMAT_VERSION,
+            pictures = definition.pictures.takeIf { definition.hasPictures },
             version = definition.version.trim(),
             license = definition.license.trim(),
             name = definition.name.mapValues { it.value.trim() },
@@ -349,6 +355,7 @@ class TestDraft private constructor(
                 category.copy(
                     label = category.label.mapValues { it.value.trim() },
                     stimuli = category.stimuli.mapValues { words -> words.value.map(String::trim) },
+                    pictures = category.pictures.takeIf { definition.hasPictures },
                 )
             },
             texts = definition.texts.mapValues { it.value.copy(title = it.value.title.trim()) },

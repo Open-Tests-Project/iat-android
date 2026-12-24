@@ -11,7 +11,7 @@ package com.zsimolabs.iat.core
 data class Problem(
     val code: Code,
     val sentence: String,
-    /** Where the problem is: a block (counted from 1), a category, a language, a word. */
+    /** Where the problem is: a block (counted from 1), a category, a language, a word, a picture. */
     val values: Map<String, Any> = emptyMap(),
 ) {
     /** The codes of the shared cases; [id] is how a code is written there. */
@@ -39,6 +39,18 @@ data class Problem(
         EMPTY_STIMULUS("emptyStimulus"),
         REPEATED_STIMULUS("repeatedStimulus"),
         SHARED_STIMULUS("sharedStimulus"),
+        PICTURES_NEED_VERSION_2("picturesNeedVersion2"),
+        INVALID_PICTURE_NAME("invalidPictureName"),
+        INVALID_PICTURE("invalidPicture"),
+        PICTURE_TOO_LARGE("pictureTooLarge"),
+
+        /** The bytes follow the format, but the device cannot draw the picture. No shared case asks for it. */
+        UNREADABLE_PICTURE("unreadablePicture"),
+        UNKNOWN_PICTURE("unknownPicture"),
+        UNUSED_PICTURE("unusedPicture"),
+        REPEATED_PICTURE("repeatedPicture"),
+        SHARED_PICTURE("sharedPicture"),
+        PICTURE_NAMED_AS_WORD("pictureNamedAsWord"),
         WRONG_INSTRUCTION_COUNT("wrongInstructionCount"),
         WRONG_INTERPRETATION_COUNT("wrongInterpretationCount"),
         MISSING_TITLE_OR_BUTTONS("missingTitleOrButtons"),
