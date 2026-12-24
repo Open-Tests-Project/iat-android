@@ -5,9 +5,11 @@ Android side of the [iOS app](https://github.com/Open-Tests-Project/iat-ios)
 and is held to the same shared files, so that a score from one can be set
 beside a score from the other.
 
-**So far there is the core only.** There is no app to install yet: no
-screens. The core can turn a session into saved research data and write the
-tables a researcher exports; nothing keeps them on a device yet.
+**There is a core and, since 24 December 2026, a first app around it.**
+The app gives the three tests that come with it, has a research mode that
+saves every session on the device, and hands the saved sessions over as one
+zip through Android's share sheet. It has run whole sessions on an emulator;
+it has not yet been tried on a real phone, and it is not on Google Play.
 
 The app of 2013 (version 1.0.1, an Eclipse project) is in this repository's
 history, at the commit `1bb793c`: `git checkout 1bb793c` shows it.
@@ -60,19 +62,100 @@ val result = session.score()                     // valid?, D, band
 val sentence = session.interpretation(result)
 ```
 
+## The app
+
+`app/` is the Android app: Jetpack Compose, with Material's own controls.
+It holds no colour and no instrument size of its own. They come from the
+project's tokens file, `app/src/main/assets/design/open-tests.tokens.json`,
+a shared file like the test files: the IAT's teal for what can be pressed,
+and the colours and sizes of the trial screen. The colours of the wallpaper
+(Material's dynamic colour) are not used, so that two phones look alike.
+
+| File | What it does |
+|---|---|
+| `MainActivity.kt` | Starts the app and holds its screens, one on top of the other |
+| `Tokens.kt`, `Theme.kt` | Read the tokens file and turn it into Material's colours |
+| `Strings.kt` | The app's own texts in English and Italian, those of the iOS app. A test's texts are in its file |
+| `Models.kt` | Which test is chosen; research mode, its settings, the saved sessions and their export |
+| `TestRunner.kt`, `Device.kt` | Run a session on screen and take its times from the system |
+| `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test |
+| `TestScreen.kt` | Instructions, the trial screen, and the way out of a session |
+| `ResultScreen.kt` | The score on its scale and what it suggests, or a thank-you |
+| `SettingsScreen.kt`, `SessionsScreen.kt` | The researcher's screens: settings, saved sessions, one session, the export |
+
+**How the times are taken.** Both are on the clock of `System.nanoTime()`,
+and every saved session says in words which of these its device used.
+
+- The onset of a word is the time of the frame in which it was first drawn.
+  From Android 13 that is the time the system expects the frame to reach
+  the screen at (`Choreographer.FrameData`); before, the system does not
+  say, and it is the start of the frame, which reaches the screen one or
+  two frames later.
+- A response is the time of the touch event when the finger comes down on
+  an answer area: in nanoseconds from Android 14, in whole milliseconds
+  before.
+
+While a block runs the screen is kept on and at its highest refresh rate,
+the status bar is hidden, and the system's back does nothing, so that a
+thumb that slips cannot end the test; a session is left from the
+instructions. From the first instructions to the last trial the screen is
+light on every device. The trial screen follows the system's text size up
+to 1.3 times; the instructions and every other screen follow it all the
+way.
+
+**What it keeps to itself.** The app asks the system for no permission, so
+it cannot use the network. (The one permission in the built app's manifest
+is its own, `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: a library puts it
+there so that no other app can send it messages.) Saved sessions are in the part of its storage that Android
+leaves out of every backup, and nothing of the app goes to a backup or to
+another device. A zip is written to the app's cache and handed to the app
+the researcher picks, and only that file.
+
+**Building it** needs the Android SDK with the platform the app compiles
+against (37.2 today; the app is built for Android 16, `targetSdk` 36, and
+runs from Android 8). `scripts/test.sh` finds an SDK in Android Studio's
+usual place.
+
+```sh
+scripts/test.sh                 # the shared files, every test, and a debug build
+./gradlew :app:installDebug     # onto a connected phone or a running emulator
+```
+
+A debug build is `your.zsimolabs.iat.debug`, so it lives beside the app
+from the store; the app itself is `your.zsimolabs.iat`, the id of the app
+of 2013, whose record on Google Play it updates. Its version is 2.0.0, code
+7 (the app of 2013 ended at 1.0.1, code 6). The icon is a placeholder: the
+three bands of the project's mark.
+
+**Not in this first version**, and on iOS: tests brought in from a file and
+the editor; tests with pictures (none of the three has any); answering with
+a hardware keyboard; choosing which sessions to export (every saved session
+is exported).
+
 ## Running the tests
 
 ```sh
 scripts/test.sh
 ```
 
-It checks the shared files and then runs `./gradlew test`. Gradle needs a
-Java; when none is set up, the script uses the one inside Android Studio.
+It checks the shared files, runs the tests of the core and of the app, and
+builds the app. Gradle needs a Java; when none is set up, the script uses
+the one inside Android Studio.
 
 `.github/workflows/tests.yml` asks GitHub to run the same script at every
 push to the main branch and at every pull request, with the shared
 repository fetched next to this one, so that the copies are compared with
 the commit `shared.json` records.
+
+The app's own tests run on a computer too, with no device: every name the
+app reads is in the tokens file it carries; the app's texts; a whole
+session through the runner with a clock moved by hand, where the onset is
+the frame that drew the word and a wrong answer does not end the trial;
+research mode's settings, the saved sessions, and the export as one zip.
+What a test on a computer cannot see was tried by hand on an emulator
+(Android 15): two whole sessions played through the screens by a script,
+the saved file read back, and the zip the app shared held to the shared
+repository's `scripts/check_zip.py`.
 
 What the tests hold the core to:
 
@@ -158,20 +241,19 @@ Android's backup. The app has to be built that way.
 
 ## Not here yet
 
-- **The app**: screens, timing on a real display, languages of the device.
-- **Reading the size of the window and of the text from the device.** A
-  saved session can hold both (`windowWidth`, `windowHeight`, `textScale`
-  in its `environment`); the core stores what it is given. The app has to
-  give the size of its window in dp when the session starts, and the
-  system's font scale to two decimals.
-- **Where the saved sessions and the imported files are kept**, and
-  sharing what is exported: the core keeps both in the folders it is
-  given, and writes nowhere else. The app has to give it folders inside
-  its own storage, keep them out of Android's backup, and hand the zip of
-  `SessionExport` to the system's share sheet: turn the days a researcher
-  picks into the two instants of a selection, in the device's time zone,
-  write the zip to its cache, and share it through a `FileProvider`. The
-  core sends nothing.
+- **A real phone.** The app has run on an emulator only. Its times on a
+  real display, a screen of 90 or 120 Hz, two thumbs at once, a screen
+  reader and a tablet have not been tried.
+- **Tests that drive the screens**, kept in the repository. The script
+  that played the sessions on the emulator is not here.
+- **Choosing which sessions to export.** The core has the selection (by
+  test, by time point, between two instants) and the shared cases hold it;
+  the app exports everything. The screen has to turn the days a researcher
+  picks into the two instants, in the device's time zone.
+- **Tests brought in from a file, and the editor.** The core keeps the
+  imported files in the folder it is given; the app has no screen for
+  them yet.
+- **A build for Google Play**, signed with the key of the app of 2013.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
 - **The editor's screens.** The core has the editor's rules, and the 77

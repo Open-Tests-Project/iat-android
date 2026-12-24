@@ -14,7 +14,7 @@ internal fun Char.isLineBreak(): Boolean =
     this in '\n'..'\r' || this == '\u0085' || this == '\u2028' || this == '\u2029'
 
 /** Without the spaces and line breaks around it. */
-internal fun String.trimmed(): String = trim { it.isSpace() || it.isLineBreak() }
+fun String.trimmed(): String = trim { it.isSpace() || it.isLineBreak() }
 
 /** Nothing, or nothing but spaces and line breaks. */
 internal fun String.isBlankText(): Boolean = all { it.isSpace() || it.isLineBreak() }

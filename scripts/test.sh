@@ -1,5 +1,6 @@
 #!/bin/sh
-# Checks the shared files, then runs the tests of the core.
+# Checks the shared files, runs the tests of the core and of the app, and
+# builds the app.
 set -e
 cd "$(dirname "$0")/.."
 # The files taken from the shared repository are the ones shared.json records.
@@ -11,4 +12,8 @@ if [ -z "$JAVA_HOME" ] && ! /usr/libexec/java_home >/dev/null 2>&1; then
         export JAVA_HOME="$studio"
     fi
 fi
-./gradlew test "$@"
+# The app needs the Android SDK. When none is named, use Android Studio's.
+if [ -z "$ANDROID_HOME" ] && [ ! -f local.properties ] && [ -d "$HOME/Library/Android/sdk" ]; then
+    export ANDROID_HOME="$HOME/Library/Android/sdk"
+fi
+./gradlew :iatcore:test :app:testDebugUnitTest :app:assembleDebug "$@"

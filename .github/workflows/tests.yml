@@ -1,5 +1,6 @@
 # Runs scripts/test.sh on GitHub at every push and pull request: the shared
-# files are the recorded ones, and the tests of the core pass.
+# files are the recorded ones, the tests of the core and of the app pass, and
+# the app builds.
 name: Tests
 
 on:
@@ -17,7 +18,7 @@ permissions:
 
 jobs:
   core:
-    name: Shared files and the core's tests
+    name: Shared files, the tests, and a build of the app
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -43,10 +44,21 @@ jobs:
         working-directory: iat-android
         run: scripts/test.sh --no-daemon --console=plain
 
-      - name: Keep the test report when a test fails
+      - name: Keep the test reports when a test fails
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: test-report
-          path: iat-android/iatcore/build/reports/tests/test
+          path: |
+            iat-android/iatcore/build/reports/tests/test
+            iat-android/app/build/reports/tests/testDebugUnitTest
+          retention-days: 14
+
+      # The build for trying things out, to put on a phone by hand. It is
+      # not the build for Google Play: it has its own id and no release key.
+      - name: Keep the debug build
+        uses: actions/upload-artifact@v7
+        with:
+          name: iat-debug-apk
+          path: iat-android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14

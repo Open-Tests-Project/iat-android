@@ -3,8 +3,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // The core of the IAT app, without Android: plain Kotlin that runs on any JVM,
 // so its tests need no device and no emulator.
 plugins {
-    kotlin("jvm") version "2.5.0"
-    kotlin("plugin.serialization") version "2.5.0"
+    kotlin("jvm")
+    kotlin("plugin.serialization")
 }
 
 dependencies {

@@ -1,0 +1,171 @@
+package com.zsimolabs.iat.app
+
+import android.content.SharedPreferences
+import com.zsimolabs.iat.core.PairingOrder
+import com.zsimolabs.iat.core.Session
+import com.zsimolabs.iat.core.SessionExport
+import com.zsimolabs.iat.core.SessionPlan
+import com.zsimolabs.iat.core.SessionRecord
+import com.zsimolabs.iat.core.TestDefinition
+import java.io.File
+import java.nio.file.Files
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.util.zip.ZipInputStream
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Settings kept in memory, as Android keeps them in a file. */
+class Preferences : SharedPreferences {
+    val values = mutableMapOf<String, Any?>()
+
+    override fun getAll(): MutableMap<String, *> = values
+    override fun getString(key: String, default: String?): String? = values[key] as String? ?: default
+    override fun getBoolean(key: String, default: Boolean): Boolean = values[key] as Boolean? ?: default
+    override fun getInt(key: String, default: Int): Int = values[key] as Int? ?: default
+    override fun getLong(key: String, default: Long): Long = values[key] as Long? ?: default
+    override fun getFloat(key: String, default: Float): Float = values[key] as Float? ?: default
+    override fun getStringSet(key: String, default: MutableSet<String>?): MutableSet<String>? = default
+    override fun contains(key: String): Boolean = key in values
+    override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
+    override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
+
+    override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
+        override fun putString(key: String, value: String?) = also { values[key] = value }
+        override fun putBoolean(key: String, value: Boolean) = also { values[key] = value }
+        override fun putInt(key: String, value: Int) = also { values[key] = value }
+        override fun putLong(key: String, value: Long) = also { values[key] = value }
+        override fun putFloat(key: String, value: Float) = also { values[key] = value }
+        override fun putStringSet(key: String, value: MutableSet<String>?) = this
+        override fun remove(key: String) = also { values.remove(key) }
+        override fun clear() = also { values.clear() }
+        override fun commit() = true
+        override fun apply() = Unit
+    }
+}
+
+class ModelsTest {
+    private val folder: File = Files.createTempDirectory("iat-app").toFile()
+    private val environment = SessionRecord.Environment(
+        app = "your.zsimolabs.iat", appVersion = "2.0.0", appBuild = "7", deviceModel = "Pixel 9",
+        system = "Android", systemVersion = "16", displayHz = 120.0,
+        onsetClock = "frame", responseClock = "touch", responseInput = SessionRecord.ResponseInput.TOUCH,
+        windowWidth = 411.428571, windowHeight = 914.285714, textScale = 1.0,
+    )
+
+    /** A finished session, every answer right. */
+    private fun finished(test: String = "gender-career"): Session {
+        val definition = TestDefinition.bundled(test)
+        val session = Session(definition, SessionPlan.create(definition, "en"))
+        var clock = 0L
+        while (!session.isFinished) {
+            session.startBlock()
+            while (session.phase is Session.Phase.Trial) {
+                val trial = session.currentTrial!!
+                session.stimulusShown(clock)
+                // Slower in the last three blocks, and never twice the same.
+                clock += ((if (session.records.size >= 100) 800 else 600) + session.records.size % 7 * 15) * 1_000_000L
+                session.respond(trial.correctSide, clock)
+                clock += 250_000_000
+            }
+        }
+        return session
+    }
+
+    @Test
+    fun `the default test comes first, and a choice is remembered`() {
+        val preferences = Preferences()
+        val model = AppModel(preferences, listOf("it-IT", "en-GB"))
+        assertEquals(listOf("gender-career", "flowers-insects", "gender-science"), model.tests.map { it.id })
+        assertEquals("gender-career", model.definition.id)
+        assertEquals("it", model.language)
+        assertEquals("Fine", model.strings.done)
+        model.select("flowers-insects")
+        model.select("no-such-test")
+        assertEquals("flowers-insects", AppModel(preferences, listOf("fr")).definition.id)
+        assertEquals("en", AppModel(preferences, listOf("fr")).language, "a language the test does not have gives its own")
+    }
+
+    @Test
+    fun `nothing is saved outside research mode`() {
+        val research = ResearchModel(Preferences(), File(folder, "Sessions"))
+        assertFalse(research.save(finished(), "P01", Instant.parse("2027-01-19T09:00:00Z"), Instant.parse("2027-01-19T09:05:00Z"), environment))
+        assertTrue(research.sessions.isEmpty())
+        assertFalse(File(folder, "Sessions").exists())
+        assertTrue(research.showsScore, "outside research mode the score is always shown")
+        research.chosenPairingOrder = PairingOrder.REFERENCE_LAST
+        assertEquals(PairingOrder.RANDOM, research.pairingOrder, "the researcher's order holds in research mode only")
+        assertNull(research.export(File(folder, "exports"), SessionExport.App("a", "1", "1")))
+    }
+
+    @Test
+    fun `research mode saves, with the time point, and the settings are remembered`() {
+        val preferences = Preferences()
+        val research = ResearchModel(preferences, File(folder, "Sessions"))
+        research.isEnabled = true
+        research.timePoint = "  before "
+        research.chosenPairingOrder = PairingOrder.REFERENCE_FIRST
+        assertFalse(research.showsScore)
+        assertTrue(research.save(finished(), "  P01 ", Instant.parse("2027-01-19T09:00:00Z"), Instant.parse("2027-01-19T09:05:00Z"), environment))
+        val record = research.sessions.single()
+        assertEquals("P01", record.participant)
+        assertEquals("before", record.timePoint)
+        assertEquals(180, record.trials.size)
+        assertEquals(411.428571, record.environment.windowWidth)
+
+        // Another start of the app finds the settings and the session.
+        val again = ResearchModel(preferences, File(folder, "Sessions"))
+        assertTrue(again.isEnabled)
+        assertEquals(PairingOrder.REFERENCE_FIRST, again.pairingOrder)
+        assertEquals("before", again.currentTimePoint)
+        assertEquals(record.id, again.sessions.single().id)
+
+        again.delete(record.id)
+        assertTrue(again.sessions.isEmpty())
+    }
+
+    @Test
+    fun `the export is one zip of every saved session, and an earlier one is cleared away`() {
+        val research = ResearchModel(Preferences(), File(folder, "Sessions"))
+        research.isEnabled = true
+        research.save(finished(), "P01", Instant.parse("2027-01-19T09:00:00Z"), Instant.parse("2027-01-19T09:05:00Z"), environment)
+        research.save(finished("flowers-insects"), "P02", Instant.parse("2027-01-19T10:00:00Z"), Instant.parse("2027-01-19T10:05:00Z"), environment)
+        val exports = File(folder, "exports")
+        val app = SessionExport.App("your.zsimolabs.iat", "2.0.0", "7")
+        val first = assertNotNull(research.export(exports, app, ZonedDateTime.of(2027, 1, 19, 11, 30, 0, 0, ZoneOffset.UTC)))
+        val second = assertNotNull(research.export(exports, app, ZonedDateTime.of(2027, 1, 19, 11, 31, 0, 0, ZoneOffset.UTC)))
+        assertEquals("iat-export-20270119-1130.zip", first.name)
+        assertEquals(listOf("iat-export-20270119-1131.zip"), exports.list()!!.toList())
+
+        val names = mutableListOf<String>()
+        var sessions = ""
+        ZipInputStream(second.inputStream()).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                names += entry.name
+                if (entry.name.startsWith("iat-sessions") && entry.name.endsWith(".csv")) sessions = zip.readBytes().decodeToString()
+            }
+        }
+        assertEquals(
+            listOf("iat-export", "iat-trials", "iat-sessions", "iat-sessions", "iat-codebook"),
+            names.map { it.substringBefore("-2027") },
+        )
+        assertEquals(3, sessions.trim().lines().size, "a heading and two sessions")
+
+        research.deleteAll()
+        assertTrue(research.sessions.isEmpty())
+    }
+
+    @Test
+    fun `fewer than ten scored sessions of a test give no reliability`() {
+        val research = ResearchModel(Preferences(), File(folder, "Sessions"))
+        research.isEnabled = true
+        repeat(9) { research.save(finished(), "P$it", Instant.parse("2027-01-19T09:00:00Z").plusSeconds(it * 600L), Instant.parse("2027-01-19T09:05:00Z").plusSeconds(it * 600L), environment) }
+        assertTrue(research.reliabilities.isEmpty())
+    }
+}

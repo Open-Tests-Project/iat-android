@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "fa01c1dd2a3ebaaabb79ef45b2552c63e643e98d",
+  "commit": "8e8baf07dbd3abe4e8089cbc0174c93853b73b3a",
   "files": [
     {
       "from": "iat/spec.md",
@@ -101,6 +101,11 @@
       "from": "iat/cases/session-cases.json",
       "to": "iatcore/src/test/resources/session-cases.json",
       "sha256": "9da614005ae98d80b4186e8a100a8ce1bc4a67ea41fa2607c5144133ad470aac"
+    },
+    {
+      "from": "design/open-tests.tokens.json",
+      "to": "app/src/main/assets/design/open-tests.tokens.json",
+      "sha256": "72c139f6f21ed47337524d3375da2456c4d598e87f66e76d46197f2c6b010743"
     }
   ]
 }
