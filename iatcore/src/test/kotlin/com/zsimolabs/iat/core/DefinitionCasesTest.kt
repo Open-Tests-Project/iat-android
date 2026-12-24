@@ -22,39 +22,6 @@ class DefinitionCasesTest {
     private val file = parse(resource("definition-cases.json"))
     private val cases = file.getValue("cases").jsonArray.map { it.jsonObject }
 
-    private fun steps(pointer: String): List<String> =
-        pointer.split('/').drop(1).map { it.replace("~1", "/").replace("~0", "~") }
-
-    private fun value(document: JsonElement, path: List<String>): JsonElement = when {
-        path.isEmpty() -> document
-        document is JsonArray -> value(document[path[0].toInt()], path.drop(1))
-        else -> value(document.jsonObject.getValue(path[0]), path.drop(1))
-    }
-
-    /** Puts [new] at the path, or removes what is there when [new] is null. */
-    private fun change(document: JsonElement, path: List<String>, new: JsonElement?): JsonElement {
-        val step = path[0]
-        val rest = path.drop(1)
-        if (document is JsonArray) {
-            val items = document.toMutableList()
-            val index = step.toInt()
-            when {
-                rest.isNotEmpty() -> items[index] = change(items[index], rest, new)
-                new == null -> items.removeAt(index)
-                index == items.size -> items += new
-                else -> items[index] = new
-            }
-            return JsonArray(items)
-        }
-        val members = document.jsonObject.toMutableMap()
-        when {
-            rest.isNotEmpty() -> members[step] = change(members.getValue(step), rest, new)
-            new == null -> members.remove(step)
-            else -> members[step] = new
-        }
-        return JsonObject(members)
-    }
-
     /** The file a case describes. */
     private fun bytes(case: JsonObject): ByteArray {
         case["text"]?.let { return it.jsonPrimitive.content.encodeToByteArray() }
@@ -63,16 +30,7 @@ class DefinitionCasesTest {
             if (base.startsWith("examples/")) parse(resource("$base.json"))
             else parse(TestDefinition.bundledBytes(base).decodeToString())
         for (step in case.getValue("changes").jsonArray.map { it.jsonObject }) {
-            val copy = step["copy"]
-            val set = step["set"]
-            document = when {
-                copy != null -> change(
-                    document, steps(step.getValue("to").jsonPrimitive.content),
-                    value(document, steps(copy.jsonPrimitive.content)),
-                )
-                set != null -> change(document, steps(set.jsonPrimitive.content), step.getValue("to"))
-                else -> change(document, steps(step.getValue("remove").jsonPrimitive.content), null)
-            }
+            document = changed(document, step)
         }
         return document.toString().encodeToByteArray()
     }

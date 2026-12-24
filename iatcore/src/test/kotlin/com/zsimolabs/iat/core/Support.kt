@@ -1,9 +1,11 @@
 package com.zsimolabs.iat.core
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.random.Random
 
 /** The text of a file in the tests' resources. */
@@ -15,6 +17,77 @@ fun parse(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
 
 /** A JSON object with some of its top fields replaced. */
 fun JsonObject.with(vararg changes: Pair<String, JsonElement>): JsonObject = JsonObject(this + changes)
+
+/** The steps of a JSON Pointer (RFC 6901). */
+fun pointerSteps(pointer: String): List<String> =
+    pointer.split('/').drop(1).map { it.replace("~1", "/").replace("~0", "~") }
+
+fun valueAt(document: JsonElement, path: List<String>): JsonElement = when {
+    path.isEmpty() -> document
+    document is JsonArray -> valueAt(document[path[0].toInt()], path.drop(1))
+    else -> valueAt(document.jsonObject.getValue(path[0]), path.drop(1))
+}
+
+/** Puts [new] at the path, or removes what is there when [new] is null. */
+fun changedAt(document: JsonElement, path: List<String>, new: JsonElement?): JsonElement {
+    val step = path[0]
+    val rest = path.drop(1)
+    if (document is JsonArray) {
+        val items = document.toMutableList()
+        val index = step.toInt()
+        when {
+            rest.isNotEmpty() -> items[index] = changedAt(items[index], rest, new)
+            new == null -> items.removeAt(index)
+            index == items.size -> items += new
+            else -> items[index] = new
+        }
+        return JsonArray(items)
+    }
+    val members = document.jsonObject.toMutableMap()
+    when {
+        rest.isNotEmpty() -> members[step] = changedAt(members.getValue(step), rest, new)
+        new == null -> members.remove(step)
+        else -> members[step] = new
+    }
+    return JsonObject(members)
+}
+
+/** One change of a shared case: `set` with `to`, `remove`, or `copy` with `to`, each at a JSON Pointer. */
+fun changed(document: JsonElement, change: JsonObject): JsonElement {
+    val copy = change["copy"]
+    val set = change["set"]
+    return when {
+        copy != null -> changedAt(
+            document, pointerSteps(change.getValue("to").jsonPrimitive.content),
+            valueAt(document, pointerSteps(copy.jsonPrimitive.content)),
+        )
+        set != null -> changedAt(document, pointerSteps(set.jsonPrimitive.content), change.getValue("to"))
+        else -> changedAt(document, pointerSteps(change.getValue("remove").jsonPrimitive.content), null)
+    }
+}
+
+/** The rows of a table in CSV, each a list of its fields. */
+fun csvRows(text: String): List<List<String>> {
+    val rows = mutableListOf<List<String>>()
+    var row = mutableListOf<String>()
+    val field = StringBuilder()
+    var quoted = false
+    var index = 0
+    while (index < text.length) {
+        val character = text[index]
+        when {
+            quoted && character == '"' && text.getOrNull(index + 1) == '"' -> { field.append('"'); index++ }
+            character == '"' -> quoted = !quoted
+            !quoted && character == ',' -> { row += field.toString(); field.clear() }
+            !quoted && character == '\n' -> { row += field.toString(); field.clear(); rows += row; row = mutableListOf() }
+            !quoted && character == '\r' -> Unit
+            else -> field.append(character)
+        }
+        index++
+    }
+    if (field.isNotEmpty() || row.isNotEmpty()) rows += row + field.toString()
+    return rows
+}
 
 val genderCareer: TestDefinition = TestDefinition.bundled("gender-career")
 

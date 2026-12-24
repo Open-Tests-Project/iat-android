@@ -54,10 +54,17 @@ object DScore {
     )
 
     sealed class ScoringException(message: String) : Exception(message) {
-        data class MissingBlock(val number: Int) : ScoringException("block $number has no recorded trials")
+        /** The reason as a saved session holds it in `scoreError`: the words the iOS app writes. */
+        abstract val saved: String
+
+        data class MissingBlock(val number: Int) : ScoringException("block $number has no recorded trials") {
+            override val saved: String get() = "missingBlock($number)"
+        }
 
         data class NoVariance(val blocks: List<Int>) :
-            ScoringException("the trials of blocks $blocks do not differ, so there is nothing to divide by")
+            ScoringException("the trials of blocks $blocks do not differ, so there is nothing to divide by") {
+            override val saved: String get() = "noVariance(blocks: [${blocks.joinToString(", ")}])"
+        }
     }
 
     /** Scores latencies (milliseconds) by block number. */

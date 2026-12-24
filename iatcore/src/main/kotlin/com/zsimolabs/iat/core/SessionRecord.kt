@@ -259,11 +259,7 @@ data class SessionRecord(
             try {
                 score = session.score()
             } catch (problem: DScore.ScoringException) {
-                // The words the iOS app writes for the same two cases.
-                scoreError = when (problem) {
-                    is DScore.ScoringException.MissingBlock -> "missingBlock(${problem.number})"
-                    is DScore.ScoringException.NoVariance -> "noVariance(blocks: [${problem.blocks.joinToString(", ")}])"
-                }
+                scoreError = problem.saved
             }
             return SessionRecord(
                 format = FORMAT,

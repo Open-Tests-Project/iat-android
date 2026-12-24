@@ -94,6 +94,13 @@ What the tests hold the core to:
   ```
 
   writes them and their tables to a folder, for the shared repository.
+- **The shared cases of a saved session being read**
+  (`session-cases.json`): 51 files made from those five sessions. The core
+  has to refuse 18 of them, naming the format and the version of a file
+  that is not of this one, and to read 33; to give, for 19, the score or
+  the reason the case says when the trials are scored again; and to write,
+  for 20, the values the case says into the tables. The cases were taken
+  from the Swift core.
 - **How a number is written in a table.** iOS rounds from the shortest
   decimal text of a number and half to the even digit (864.55 is `864.6`,
   498.85 is `498.8`); Java's `String.format` and C each round some of these
