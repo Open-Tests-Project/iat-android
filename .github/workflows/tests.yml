@@ -1,0 +1,52 @@
+# Runs scripts/test.sh on GitHub at every push and pull request: the shared
+# files are the recorded ones, and the tests of the core pass.
+name: Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Shared files and the core's tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: iat-android
+
+      # The shared repository with its whole history, next to this one, so
+      # that the copies are compared with the commit shared.json records.
+      - uses: actions/checkout@v7
+        with:
+          repository: Open-Tests-Project/open-tests-spec
+          path: open-tests-spec
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Check the shared files and run the tests
+        working-directory: iat-android
+        run: scripts/test.sh --no-daemon --console=plain
+
+      - name: Keep the test report when a test fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: iat-android/iatcore/build/reports/tests/test
+          retention-days: 14

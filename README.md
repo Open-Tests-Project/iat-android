@@ -68,6 +68,11 @@ scripts/test.sh
 It checks the shared files and then runs `./gradlew test`. Gradle needs a
 Java; when none is set up, the script uses the one inside Android Studio.
 
+`.github/workflows/tests.yml` asks GitHub to run the same script at every
+push to the main branch and at every pull request, with the shared
+repository fetched next to this one, so that the copies are compared with
+the commit `shared.json` records.
+
 What the tests hold the core to:
 
 - **The shared scoring vectors** (`dscore-vectors.json`): nine sessions with
