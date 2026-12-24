@@ -18,7 +18,8 @@ import java.util.Locale
  * id, a category's id follows its label, and the result texts are written
  * again from the category labels until someone edits them. The blocks and
  * the scoring rules are not edited here: they come from a blank test or from
- * the test the draft was made from.
+ * the test the draft was made from. Pictures are added, removed, renamed
+ * and described here; making a picked photo fit is the app's.
  *
  * What a draft makes of the same steps is the same on every platform: the
  * shared cases (`draft-cases.json`) say what, and `SPEC.md` describes it
@@ -89,6 +90,21 @@ class TestDraft private constructor(
         /** The text of the start or of the continue button is empty. */
         data class NoButtonText(val language: String) : Issue { override val code get() = "noButtonText" }
         data class InvalidLanguage(val language: String) : Issue { override val code get() = "invalidLanguage" }
+
+        /** A picture's name is also one of the words of the test. */
+        data class PictureNamedAsWord(val picture: String) : Issue { override val code get() = "pictureNamedAsWord" }
+    }
+
+    /** Why a file cannot be added as a picture. The [code] is that of the shared cases. */
+    enum class PictureRefusal(val code: String) {
+        /** The file is neither a PNG nor a JPEG. */
+        NOT_A_PICTURE("notAPicture"),
+
+        /** The file is larger than a picture of a test may be. */
+        PICTURE_TOO_LARGE("pictureTooLarge"),
+
+        /** With it the pictures of the test would weigh more than [MAX_PICTURE_BYTES]. */
+        TOO_MANY_PICTURES("tooManyPictures"),
     }
 
     var definition: TestDefinition = definition
@@ -163,6 +179,94 @@ class TestDraft private constructor(
         definition = definition.copy(reference = definition.reference.copy(target = target, attribute = attribute))
         writtenResultTexts.forEach(::writeResultTexts)
     }
+
+    // endregion
+    // region Pictures
+
+    /**
+     * Why a file cannot be added as a picture; nothing when it can. An
+     * editor first makes a picked photo fit: see the README.
+     */
+    fun pictureRefusal(file: ByteArray): PictureRefusal? {
+        if (file.isEmpty() || TestDefinition.Picture.type(file) == null) return PictureRefusal.NOT_A_PICTURE
+        if (file.size > TestDefinition.Picture.MAX_BYTES) return PictureRefusal.PICTURE_TOO_LARGE
+        val stored = definition.pictures.orEmpty().values.sumOf { (it.bytes?.size ?: 0).toLong() }
+        return if (stored + file.size > MAX_PICTURE_BYTES) PictureRefusal.TOO_MANY_PICTURES else null
+    }
+
+    /**
+     * Adds a picture at the end of a category's pictures, under a name made
+     * from [wanted]: "apple", or "apple-2", "apple-3" and so on when a
+     * picture or a word of the test is called that already. Gives the name,
+     * or nothing when the file is refused or the category is not there.
+     */
+    fun addPicture(file: ByteArray, wanted: String, category: Int): String? {
+        val current = definition.categories.getOrNull(category) ?: return null
+        if (pictureRefusal(file) != null) return null
+        val picture = TestDefinition.Picture.of(file) ?: return null
+        val base = pictureName(wanted)
+        val words = allWords
+        val stored = definition.pictures.orEmpty()
+        var name = base
+        var number = 2
+        while (name in stored || name in words) {
+            name = "$base-$number"
+            number += 1
+        }
+        definition = definition.copy(
+            pictures = stored + (name to picture),
+            categories = definition.categories.replaced(category, current.copy(pictures = current.pictures.orEmpty() + name)),
+        )
+        return name
+    }
+
+    /** Takes a picture out of the test and out of every category that lists it. False when none has it. */
+    fun removePicture(name: String): Boolean {
+        val listed = definition.categories.any { name in it.pictures.orEmpty() }
+        if (definition.pictures?.containsKey(name) != true && !listed) return false
+        definition = definition.copy(
+            pictures = definition.pictures?.minus(name),
+            categories = definition.categories.map { category -> category.copy(pictures = category.pictures?.filter { it != name }) },
+        )
+        return true
+    }
+
+    /**
+     * Gives a picture the name made from a text, which is what the data
+     * files show for it. Gives the name the picture has now; nothing, and
+     * nothing changes, when there is no such picture, the text gives no
+     * name, or another picture or a word of the test is called that.
+     */
+    fun renamePicture(name: String, text: String): String? {
+        val stored = definition.pictures.orEmpty()
+        val picture = stored[name] ?: return null
+        val new = slug(text)
+        if (new == name) return name
+        if (new.isEmpty() || new in stored || new in allWords) return null
+        definition = definition.copy(
+            pictures = stored - name + (new to picture),
+            categories = definition.categories.map { category ->
+                category.copy(pictures = category.pictures?.map { if (it == name) new else it })
+            },
+        )
+        return new
+    }
+
+    /**
+     * Says what a picture shows, in a language of the test, for screen
+     * readers and lists. A blank description is left out of the file.
+     */
+    fun setPictureDescription(text: String, picture: String, language: String) {
+        val stored = definition.pictures.orEmpty()
+        val current = stored[picture] ?: return
+        if (language !in definition.texts) return
+        val description = current.description.orEmpty().let { if (text.isBlank()) it - language else it + (language to text) }
+        definition = definition.copy(pictures = stored + (picture to current.copy(description = description.ifEmpty { null })))
+    }
+
+    /** Every word of the test, in every language. */
+    private val allWords: Set<String>
+        get() = definition.categories.flatMapTo(mutableSetOf()) { category -> category.stimuli.values.flatten() }
 
     // endregion
     // region Texts
@@ -277,6 +381,14 @@ class TestDraft private constructor(
             texts = definition.texts - code,
             name = definition.name - code,
             categories = definition.categories.map { it.copy(label = it.label - code, stimuli = it.stimuli - code) },
+            // A picture's description in that language goes too, and with the last one the description itself.
+            pictures = definition.pictures?.mapValues { (_, picture) ->
+                if (picture.description?.containsKey(code) == true) {
+                    picture.copy(description = (picture.description - code).ifEmpty { null })
+                } else {
+                    picture
+                }
+            },
         )
         writtenResultTexts = writtenResultTexts - code
         if (definition.defaultLanguage == code) definition = definition.copy(defaultLanguage = definition.languages[0])
@@ -327,6 +439,8 @@ class TestDraft private constructor(
                 val texts = definition.texts[language]
                 if (texts != null && (texts.start.isBlank() || texts.continueText.isBlank())) issues += Issue.NoButtonText(language)
             }
+            val words = allWords
+            definition.pictures.orEmpty().keys.sorted().filter { it in words }.mapTo(issues) { Issue.PictureNamedAsWord(it) }
             return issues
         }
 
@@ -334,7 +448,7 @@ class TestDraft private constructor(
      * Problems of the definition that [issues] does not describe. An editor
      * cannot cause them; they would come from the test the draft started from.
      */
-    val otherProblems: List<Problem> get() = if (issues.isEmpty()) definition.problems() else emptyList()
+    val otherProblems: List<Problem> get() = if (issues.isEmpty()) cleanDefinition.problems() else emptyList()
 
     val isReady: Boolean get() = issues.isEmpty() && otherProblems.isEmpty()
 
@@ -347,7 +461,12 @@ class TestDraft private constructor(
             // A test without pictures is written as version 1, which every app reads,
             // and then without the empty lists a file of version 1 may not have.
             formatVersion = if (definition.hasPictures) TestDefinition.PICTURE_FORMAT_VERSION else TestDefinition.SUPPORTED_FORMAT_VERSION,
-            pictures = definition.pictures.takeIf { definition.hasPictures },
+            pictures = definition.pictures.takeIf { definition.hasPictures }?.mapValues { (_, picture) ->
+                val description = picture.description ?: return@mapValues picture
+                val kept = description.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() }
+                // A picture that came with an empty description stays as it came.
+                picture.copy(description = if (kept.isEmpty() && description.isNotEmpty()) null else kept)
+            },
             version = definition.version.trim(),
             license = definition.license.trim(),
             name = definition.name.mapValues { it.value.trim() },
@@ -413,6 +532,19 @@ class TestDraft private constructor(
 
     companion object {
         internal const val NEW_TEST_ID = "new-test"
+
+        /**
+         * The most the files of a test's pictures may weigh together, in
+         * bytes, for an editor to add one more: 6 MB. In base64 that is 8 MB
+         * of the 10 MB a test file may be, which leaves room for the rest.
+         */
+        const val MAX_PICTURE_BYTES = 6 * 1_048_576
+
+        /**
+         * The name a picture gets from a text, such as the name of its
+         * file: made like an id, and "picture" when the text gives none.
+         */
+        fun pictureName(text: String): String = slug(text).ifEmpty { "picture" }
         private val PLACE = Regex("""\{(target|otherTarget|attribute|otherAttribute)\}""")
         private val LANGUAGE_CODE = Regex("[a-z]{2,3}")
         private val LIST_BREAK = Regex("""\r\n|[\n\r\u000B\u000C\u0085\u2028\u2029,;]""")

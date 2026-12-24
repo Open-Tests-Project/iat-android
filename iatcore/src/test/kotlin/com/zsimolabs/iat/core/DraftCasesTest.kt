@@ -48,8 +48,23 @@ class DraftCasesTest {
         }
     }
 
-    /** Carries out one step; what a step answers with is null when it answers nothing. */
-    private fun TestDraft.carryOut(step: JsonObject): Boolean? {
+    /**
+     * The bytes of a file as a case gives them: in base64, or the first
+     * bytes in hexadecimal, followed by zeros up to "bytes" in all.
+     */
+    private fun file(given: JsonObject): ByteArray {
+        given["base64"]?.let { return java.util.Base64.getDecoder().decode(it.jsonPrimitive.content) }
+        val start = given.text("hex").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        return start.copyOf(given["bytes"]?.jsonPrimitive?.int ?: start.size)
+    }
+
+    /**
+     * Carries out one step. What a step answers with is null when it answers
+     * nothing; yes or no, or the name a picture has now.
+     */
+    private fun TestDraft.carryOut(step: JsonObject): JsonElement? {
+        fun answer(yes: Boolean) = JsonPrimitive(yes)
+        fun answer(name: String?) = name?.let(::JsonPrimitive) ?: JsonPrimitive(false)
         val language = step["language"]?.jsonPrimitive?.content.orEmpty()
         fun place(key: String) = step.getValue(key).jsonPrimitive.int - 1
         when {
@@ -65,9 +80,18 @@ class DraftCasesTest {
             "setAbout" in step -> setAbout(step.text("setAbout"), language)
             "setInstructions" in step -> setInstructions(step.text("setInstructions"), place("block"), language)
             "setResultText" in step -> setResultText(step.text("setResultText"), step.getValue("band").jsonPrimitive.int, language)
-            "writeResultTexts" in step -> return writeResultTexts(step.text("writeResultTexts"))
-            "addLanguage" in step -> return addLanguage(step.text("addLanguage"))
-            "removeLanguage" in step -> return removeLanguage(step.text("removeLanguage"))
+            "writeResultTexts" in step -> return answer(writeResultTexts(step.text("writeResultTexts")))
+            "addLanguage" in step -> return answer(addLanguage(step.text("addLanguage")))
+            "removeLanguage" in step -> return answer(removeLanguage(step.text("removeLanguage")))
+            "addPicture" in step -> {
+                val bytes = file(step.getValue("file").jsonObject)
+                // Why a file is refused is asked apart, and said whatever the category.
+                assertEquals(step["why"]?.jsonPrimitive?.content, pictureRefusal(bytes)?.code, "$step")
+                return answer(addPicture(bytes, step.text("addPicture"), place("category")))
+            }
+            "removePicture" in step -> return answer(removePicture(step.text("removePicture")))
+            "renamePicture" in step -> return answer(renamePicture(step.text("renamePicture"), step.text("to")))
+            "setPictureDescription" in step -> setPictureDescription(step.text("setPictureDescription"), step.text("picture"), language)
             "setTakenIDs" in step -> takenIds = step.texts("setTakenIDs")!!.toSet()
             else -> fail("a step this test does not know: $step")
         }
@@ -89,6 +113,7 @@ class DraftCasesTest {
             }
             is TestDraft.Issue.NoButtonText -> put("language", issue.language)
             is TestDraft.Issue.InvalidLanguage -> put("language", issue.language)
+            is TestDraft.Issue.PictureNamedAsWord -> put("picture", issue.picture)
             TestDraft.Issue.InvalidId, TestDraft.Issue.IdTaken, TestDraft.Issue.NoVersion -> Unit
         }
     }
@@ -114,14 +139,14 @@ class DraftCasesTest {
 
     @Test
     fun everyDraftEndsAsItsCaseSays() {
-        assertEquals(53, cases.size)
+        assertEquals(74, cases.size)
         val wrong = mutableListOf<String>()
         for (case in cases) {
             val name = case.text("name")
             val draft = started(case.getValue("start").jsonObject)
             for (step in case["steps"]?.jsonArray.orEmpty().map { it.jsonObject }) {
                 val answer = draft.carryOut(step)
-                if (answer != step["gives"]?.jsonPrimitive?.boolean) wrong += "$name: $step gives $answer"
+                if (answer != step["gives"]) wrong += "$name: ${step.toString().take(200)} gives $answer"
             }
             val file = Json.parseToJsonElement(draft.fileBytes().decodeToString())
             if (draft.definition.id != case.text("id")) wrong += "$name: the id is ${draft.definition.id}, not ${case.text("id")}"

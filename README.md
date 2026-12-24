@@ -28,7 +28,7 @@ computer, with no device and no emulator.
 | `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials |
 | `Session.kt` | Runs a session: takes the time each word appeared and each answer was given, records every trial |
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
-| `TestDraft.kt` | A test being written in an editor, from a blank test, a copy or a test that exists: the id follows the name, a category's id its label, the result texts the labels; what is still to put right; the file to save |
+| `TestDraft.kt` | A test being written in an editor, from a blank test, a copy or a test that exists: the id follows the name, a category's id its label, the result texts the labels; pictures added from a file, removed, renamed and described; what is still to put right; the file to save |
 | `SessionArchive.kt` | Keeps saved sessions in a folder, one file each, and reads them back newest first |
 | `ImportedTestStore.kt` | Keeps the test files a researcher brought in, one file each, with exactly the bytes that came |
 | `Folder.kt` | Writes a file so that it is never left half written |
@@ -163,7 +163,7 @@ Android's backup. The app has to be built that way.
   exported files over.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
-- **The editor's screens.** The core has the editor's rules, and the 53
+- **The editor's screens.** The core has the editor's rules, and the 74
   shared cases of `draft-cases.json` hold it to what the iOS editor does.
 - **Drawing a picture.** The core checks the bytes of a test's pictures
   and gives a session their names; it cannot draw. The app has to pass its
@@ -172,8 +172,10 @@ Android's backup. The app has to be built that way.
   (`unreadablePicture`); decode a session's pictures before its first
   block, never during a trial, to no more than the size they are shown at;
   and show each one whole, with its proportions, in a frame of one size.
-  The editor keeps a test's pictures and has no step that adds or removes
-  one.
+  The editor's core takes a picture's file as it is, if it begins as a PNG
+  or a JPEG and is within the limits; an app that lets a researcher pick a
+  photo has to make it fit first: turn it upright, make it smaller, write
+  it without what the camera added.
 - **A test's name in another script than the Latin one.** The iOS app turns
   it into Latin letters, with the system's rules, to make the id. Plain
   Kotlin has no such rules, so here such a name gives `new-test`; an app on

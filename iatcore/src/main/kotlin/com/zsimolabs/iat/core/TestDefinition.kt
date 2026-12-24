@@ -68,7 +68,23 @@ data class TestDefinition(
          * that every platform refuses the same files.
          */
         val bytes: ByteArray?
-            get() = if (BASE64.matches(data)) Base64.getDecoder().decode(data) else null
+            get() {
+                // Read letter by letter: a pattern over megabytes of text is slow, and an editor asks often.
+                val length = data.length
+                if (length % 4 != 0) return null
+                var padding = 0
+                for (index in 0 until length) {
+                    val character = data[index]
+                    when {
+                        character in 'A'..'Z' || character in 'a'..'z' || character in '0'..'9' ||
+                            character == '+' || character == '/' -> if (padding > 0) return null
+                        // Only the last two places may be padding.
+                        character == '=' -> if (length - index > 2) return null else padding += 1
+                        else -> return null
+                    }
+                }
+                return Base64.getDecoder().decode(data)
+            }
 
         companion object {
             const val PNG = "image/png"
@@ -77,7 +93,6 @@ data class TestDefinition(
             /** The largest picture a file may hold, in bytes once decoded. */
             const val MAX_BYTES = 1_048_576
 
-            private val BASE64 = Regex("(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?")
             private val PNG_START = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
             private val JPEG_START = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())
 
