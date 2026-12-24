@@ -78,7 +78,7 @@ and the colours and sizes of the trial screen. The colours of the wallpaper
 | `Strings.kt` | The app's own texts in English and Italian, those of the iOS app. A test's texts are in its file |
 | `Models.kt` | Which test is chosen; research mode, its settings, the saved sessions and their export |
 | `TestRunner.kt`, `Device.kt` | Run a session on screen and take its times from the system |
-| `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test |
+| `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test, which ends with where to report a problem and the app's version |
 | `TestScreen.kt` | Instructions, the trial screen, and the way out of a session |
 | `ResultScreen.kt` | The score on its scale and what it suggests, or a thank-you |
 | `SettingsScreen.kt`, `SessionsScreen.kt` | The researcher's screens: settings, saved sessions, one session |
