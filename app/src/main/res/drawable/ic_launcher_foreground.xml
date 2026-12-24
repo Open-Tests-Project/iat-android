@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The three white dots of the iOS icon, inside the part of an icon that
-     every launcher shows whatever its shape. -->
+<!-- The three white dots of the icon, evenly spaced and centred: in the
+     reference's 1024, centres at 332, 512 and 692, 590.5 down, radius 62.
+     They sit inside the part of an icon that every launcher shows whatever
+     its shape. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#ffffff" android:pathData="M36.95,59.5a4.35,4.35 0,1 0,8.7 0a4.35,4.35 0,1 0,-8.7 0z" />
-    <path android:fillColor="#ffffff" android:pathData="M49.65,59.5a4.35,4.35 0,1 0,8.7 0a4.35,4.35 0,1 0,-8.7 0z" />
-    <path android:fillColor="#ffffff" android:pathData="M62.35,59.5a4.35,4.35 0,1 0,8.7 0a4.35,4.35 0,1 0,-8.7 0z" />
+    <path android:fillColor="#ffffff" android:pathData="M36.98,59.52a4.36,4.36 0,1 0,8.72 0a4.36,4.36 0,1 0,-8.72 0z" />
+    <path android:fillColor="#ffffff" android:pathData="M49.64,59.52a4.36,4.36 0,1 0,8.72 0a4.36,4.36 0,1 0,-8.72 0z" />
+    <path android:fillColor="#ffffff" android:pathData="M62.3,59.52a4.36,4.36 0,1 0,8.72 0a4.36,4.36 0,1 0,-8.72 0z" />
 </vector>
