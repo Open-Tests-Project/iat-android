@@ -16,6 +16,8 @@ import com.zsimolabs.iat.core.trimmed
 import java.io.File
 import java.io.IOException
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
 
@@ -174,12 +176,17 @@ class ResearchModel(private val preferences: SharedPreferences, directory: File)
         }
 
     /**
-     * Every saved session as one zip, written into [folder], which is emptied
-     * of earlier exports first. Nothing when there is no session.
+     * The saved sessions [selection] holds as one zip, written into [folder],
+     * which is emptied of earlier exports first. Nothing when it holds none.
      */
     @Throws(IOException::class)
-    fun export(folder: File, app: SessionExport.App, now: ZonedDateTime = ZonedDateTime.now()): File? {
-        val export = SessionExport.of(sessions, SessionSelection(), app, now) ?: return null
+    fun export(
+        folder: File,
+        app: SessionExport.App,
+        selection: SessionSelection = SessionSelection(),
+        now: ZonedDateTime = ZonedDateTime.now(),
+    ): File? {
+        val export = SessionExport.of(sessions, selection, app, now) ?: return null
         folder.listFiles()?.forEach { it.delete() }
         if (!folder.isDirectory && !folder.mkdirs()) throw IOException("no folder for the export")
         return File(folder, export.name).also { it.writeBytes(export.zip) }
@@ -194,4 +201,56 @@ class ResearchModel(private val preferences: SharedPreferences, directory: File)
         /** Below this many scored sessions of a test no reliability is shown: the figure would say next to nothing. */
         const val SESSIONS_FOR_RELIABILITY = 10
     }
+}
+
+/**
+ * What a researcher chooses on the export page: which tests, which time
+ * points, which days. Untouched, it asks for every saved session.
+ *
+ * A day is a day of the device's calendar: the choice of days becomes two
+ * instants, the start of the first day and the start of the day after the
+ * last, so that a session counts by the instant it started.
+ */
+class ExportChoices(private val saved: List<SessionRecord>, private val zone: ZoneId = ZoneId.systemDefault()) {
+    /** One thing that can be switched off, with how many saved sessions have it. */
+    class Row(val id: String, val name: String, val sessions: Int)
+
+    /** The tests of the saved sessions, in the order of the newest session of each. */
+    val tests: List<Row> = saved.groupBy { it.test.id }.map { (id, records) -> Row(id, records.first().test.name, records.size) }
+
+    /** The time points of the saved sessions, by name; a session with none counts as one, "", which comes first. */
+    val timePoints: List<Row> = saved.groupBy { it.timePoint.orEmpty() }
+        .map { (label, records) -> Row(label, label, records.size) }.sortedBy { it.id }
+
+    /** The day of the oldest and of the newest saved session. */
+    val firstDay: LocalDate? = saved.minOfOrNull { it.startedAt }?.atZone(zone)?.toLocalDate()
+    val lastDay: LocalDate? = saved.maxOfOrNull { it.startedAt }?.atZone(zone)?.toLocalDate()
+
+    var testsOff: Set<String> by mutableStateOf(emptySet())
+    var timePointsOff: Set<String> by mutableStateOf(emptySet())
+    var onlySomeDays: Boolean by mutableStateOf(false)
+    var from: LocalDate? by mutableStateOf(firstDay)
+    var to: LocalDate? by mutableStateOf(lastDay)
+
+    /** A choice of tests is offered only when there is more than one, and so for time points. */
+    val offersTests: Boolean get() = tests.size > 1
+    val offersTimePoints: Boolean get() = timePoints.size > 1
+
+    /** The choices as the selection an export records. Nothing switched off leaves that part out. */
+    val selection: SessionSelection
+        get() {
+            val first = listOfNotNull(from, to).minOrNull()
+            val last = listOfNotNull(from, to).maxOrNull()
+            val days = onlySomeDays && first != null && last != null
+            return SessionSelection(
+                tests = if (testsOff.isEmpty()) null else tests.map { it.id }.filterNot { it in testsOff }.toSet(),
+                timePoints = if (timePointsOff.isEmpty()) null else timePoints.map { it.id }.filterNot { it in timePointsOff }.toSet(),
+                from = if (days) first.atStartOfDay(zone).toInstant() else null,
+                before = if (days) last.plusDays(1).atStartOfDay(zone).toInstant() else null,
+            )
+        }
+
+    /** How many saved sessions the choices hold. */
+    val held: Int get() = selection.of(saved).size
+    val savedCount: Int get() = saved.size
 }

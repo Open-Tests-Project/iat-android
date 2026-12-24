@@ -74,6 +74,16 @@ class Strings(
     val stay: String,
     val deleteQuestion: String,
     val exportNothing: String,
+    val tests: String,
+    val timePoints: String,
+    val days: String,
+    val onlySomeDays: String,
+    val from: String,
+    val to: String,
+    val sessionsInExport: String,
+    val heldOfSaved: String,
+    val noMatch: String,
+    val exportFooter: String,
 ) {
     /** The warranty disclaimer is part of the MIT License, so it stays in English as the licence is written. */
     val licenceTitle = "EULA"
@@ -134,7 +144,7 @@ class Strings(
             noSessions = "No saved sessions",
             noSessionsHint = "Sessions finished in research mode appear here.",
             export = "Export",
-            exportFailed = "The files could not be written.",
+            exportFailed = "The export could not be written.",
             delete = "Delete",
             deleteAll = "Delete all",
             deleteAllQuestion = "Delete all saved sessions?",
@@ -169,6 +179,16 @@ class Strings(
             stay = "Go on with the test",
             deleteQuestion = "Delete this session?",
             exportNothing = "There is nothing to export.",
+            tests = "Tests",
+            timePoints = "Time points",
+            days = "Days",
+            onlySomeDays = "Only some days",
+            from = "From",
+            to = "To",
+            sessionsInExport = "Sessions in the export",
+            heldOfSaved = "{held} of {saved}",
+            noMatch = "No saved session matches these choices.",
+            exportFooter = "One zip file: the trials table and the sessions table (CSV), the sessions as they were saved (JSON), the codebook of the two tables, and a file that says what the export holds. Nothing is sent anywhere: you choose where the file goes.",
         )
 
         val italian = Strings(
@@ -210,7 +230,7 @@ class Strings(
             noSessions = "Nessuna sessione salvata",
             noSessionsHint = "Le sessioni completate in modalità ricerca compaiono qui.",
             export = "Esporta",
-            exportFailed = "Non è stato possibile scrivere i file.",
+            exportFailed = "Non è stato possibile scrivere l'esportazione.",
             delete = "Elimina",
             deleteAll = "Elimina tutto",
             deleteAllQuestion = "Eliminare tutte le sessioni salvate?",
@@ -245,6 +265,16 @@ class Strings(
             stay = "Continua il test",
             deleteQuestion = "Eliminare questa sessione?",
             exportNothing = "Non c'è niente da esportare.",
+            tests = "Test",
+            timePoints = "Momenti di rilevazione",
+            days = "Giorni",
+            onlySomeDays = "Solo alcuni giorni",
+            from = "Dal",
+            to = "Al",
+            sessionsInExport = "Sessioni nell'esportazione",
+            heldOfSaved = "{held} di {saved}",
+            noMatch = "Nessuna sessione salvata corrisponde a queste scelte.",
+            exportFooter = "Un file zip: la tabella delle prove e la tabella delle sessioni (CSV), le sessioni come sono state salvate (JSON), il codebook delle due tabelle e un file che dice cosa contiene l'esportazione. Niente viene inviato: scegli tu dove va il file.",
         )
     }
 }

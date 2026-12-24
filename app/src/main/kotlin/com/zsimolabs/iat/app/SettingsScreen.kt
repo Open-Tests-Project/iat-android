@@ -154,15 +154,21 @@ private fun Choice(text: String, chosen: Boolean, onChoose: () -> Unit) {
     }
 }
 
+/** A switch with its name, and under the name what there is to say about it. */
 @Composable
-private fun SwitchRow(text: String, on: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+fun SwitchRow(text: String, on: Boolean, tag: String, detail: String? = null, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = on, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 24.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyLarge)
+            if (detail != null) {
+                Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         Switch(checked = on, onCheckedChange = null)
     }
 }

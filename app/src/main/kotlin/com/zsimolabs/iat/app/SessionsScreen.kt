@@ -35,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.zsimolabs.iat.core.SessionRecord
+import com.zsimolabs.iat.core.SessionSelection
 import java.io.File
 import java.io.IOException
 import java.time.ZoneId
@@ -62,13 +62,13 @@ private fun started(record: SessionRecord, time: FormatStyle): String =
         .withZone(ZoneId.systemDefault()).format(record.startedAt)
 
 /**
- * Hands every saved session to the system's share sheet as one zip. The app
- * sends nothing itself: the researcher chooses where the file goes.
- * Says whether there was something to share.
+ * Hands the saved sessions [selection] holds to the system's share sheet as
+ * one zip. The app sends nothing itself: the researcher chooses where the
+ * file goes. Says whether there was something to share.
  */
 @Throws(IOException::class)
-private fun share(context: Context, research: ResearchModel): Boolean {
-    val file = research.export(File(context.cacheDir, "exports"), Device.app) ?: return false
+fun share(context: Context, research: ResearchModel, selection: SessionSelection): Boolean {
+    val file = research.export(File(context.cacheDir, "exports"), Device.app, selection) ?: return false
     val address = FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID + ".files", file)
     val send = Intent(Intent.ACTION_SEND)
         .setType("application/zip")
@@ -82,11 +82,9 @@ private fun share(context: Context, research: ResearchModel): Boolean {
 /** The sessions saved on this device, newest first, and their export. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SessionsScreen(model: AppModel, research: ResearchModel, onSession: (UUID) -> Unit, onBack: () -> Unit) {
+fun SessionsScreen(model: AppModel, research: ResearchModel, onSession: (UUID) -> Unit, onExport: () -> Unit, onBack: () -> Unit) {
     val strings = model.strings
-    val context = LocalContext.current
     var confirmsDeleteAll by remember { mutableStateOf(false) }
-    var failure: String? by remember { mutableStateOf(null) }
     val sessions = research.sessions
 
     Scaffold(
@@ -96,13 +94,7 @@ fun SessionsScreen(model: AppModel, research: ResearchModel, onSession: (UUID) -
                 navigationIcon = { BackButton(strings, onBack) },
                 actions = {
                     IconButton(
-                        onClick = {
-                            try {
-                                if (!share(context, research)) failure = strings.exportNothing
-                            } catch (_: IOException) {
-                                failure = strings.exportFailed
-                            }
-                        },
+                        onClick = onExport,
                         enabled = sessions.isNotEmpty(),
                         modifier = Modifier.testTag("exportSessions"),
                     ) { Icon(Icons.Filled.Share, contentDescription = strings.export) }
@@ -166,13 +158,6 @@ fun SessionsScreen(model: AppModel, research: ResearchModel, onSession: (UUID) -
                 ) { Text(strings.deleteAll, color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmsDeleteAll = false }) { Text(strings.cancel) } },
-        )
-    }
-    failure?.let { message ->
-        AlertDialog(
-            onDismissRequest = { failure = null },
-            text = { Text(message) },
-            confirmButton = { TextButton(onClick = { failure = null }) { Text(strings.ok) } },
         )
     }
 }

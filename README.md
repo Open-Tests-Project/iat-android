@@ -7,8 +7,8 @@ beside a score from the other.
 
 **There is a core and, since 24 December 2026, a first app around it.**
 The app gives the three tests that come with it, has a research mode that
-saves every session on the device, and hands the saved sessions over as one
-zip through Android's share sheet. It has run whole sessions on an emulator;
+saves every session on the device, and hands the saved sessions, all or a
+choice of them, over as one zip through Android's share sheet. It has run whole sessions on an emulator;
 it has not yet been tried on a real phone, and it is not on Google Play.
 
 The app of 2013 (version 1.0.1, an Eclipse project) is in this repository's
@@ -81,7 +81,8 @@ and the colours and sizes of the trial screen. The colours of the wallpaper
 | `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test |
 | `TestScreen.kt` | Instructions, the trial screen, and the way out of a session |
 | `ResultScreen.kt` | The score on its scale and what it suggests, or a thank-you |
-| `SettingsScreen.kt`, `SessionsScreen.kt` | The researcher's screens: settings, saved sessions, one session, the export |
+| `SettingsScreen.kt`, `SessionsScreen.kt` | The researcher's screens: settings, saved sessions, one session |
+| `ExportScreen.kt` | The export page: which tests, which time points, which days; then the share sheet |
 
 **How the times are taken.** Both are on the clock of `System.nanoTime()`,
 and every saved session says in words which of these its device used.
@@ -127,10 +128,19 @@ of 2013, whose record on Google Play it updates. Its version is 2.0.0, code
 7 (the app of 2013 ended at 1.0.1, code 6). The icon is a placeholder: the
 three bands of the project's mark.
 
+**The export page** is the iOS app's, with the same words. A researcher
+switches off the tests and the time points that are not wanted (each is
+offered only when the saved sessions have more than one) and can keep to
+some days, from the first to the last day a session was saved. A day is a
+day of the device's calendar: the two days become two instants, the start
+of the first and the start of the day after the last. The page says how
+many of the saved sessions the choices hold, and exports nothing when they
+hold none. Left untouched, it exports every session, and the zip's first
+file records an empty selection.
+
 **Not in this first version**, and on iOS: tests brought in from a file and
 the editor; tests with pictures (none of the three has any); answering with
-a hardware keyboard; choosing which sessions to export (every saved session
-is exported).
+a hardware keyboard.
 
 ## Running the tests
 
@@ -151,11 +161,14 @@ The app's own tests run on a computer too, with no device: every name the
 app reads is in the tokens file it carries; the app's texts; a whole
 session through the runner with a clock moved by hand, where the onset is
 the frame that drew the word and a wrong answer does not end the trial;
-research mode's settings, the saved sessions, and the export as one zip.
+research mode's settings, the saved sessions, and the export as one zip;
+the export page's choices, with a session late in the evening in Rome that
+is on another day in UTC.
 What a test on a computer cannot see was tried by hand on an emulator
 (Android 15): two whole sessions played through the screens by a script,
-the saved file read back, and the zip the app shared held to the shared
-repository's `scripts/check_zip.py`.
+the saved file read back, and two zips the app shared, one of every session
+and one of the days picked in the calendar, held to the shared repository's
+`scripts/check_zip.py`. The screens were looked at in English and Italian.
 
 What the tests hold the core to:
 
@@ -246,10 +259,6 @@ Android's backup. The app has to be built that way.
   reader and a tablet have not been tried.
 - **Tests that drive the screens**, kept in the repository. The script
   that played the sessions on the emulator is not here.
-- **Choosing which sessions to export.** The core has the selection (by
-  test, by time point, between two instants) and the shared cases hold it;
-  the app exports everything. The screen has to turn the days a researcher
-  picks into the two instants, in the device's time zone.
 - **Tests brought in from a file, and the editor.** The core keeps the
   imported files in the folder it is given; the app has no screen for
   them yet.

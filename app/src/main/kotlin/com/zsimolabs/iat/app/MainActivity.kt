@@ -39,6 +39,7 @@ private sealed interface Screen {
     data object Info : Screen
     data object Settings : Screen
     data object Sessions : Screen
+    data object Export : Screen
     data class OneSession(val id: UUID) : Screen
     class Test(val launch: TestLaunch) : Screen
 }
@@ -73,7 +74,11 @@ private fun Screens(top: Screen, model: AppModel, research: ResearchModel, open:
         )
         Screen.Info -> InfoScreen(model.strings, onBack = back)
         Screen.Settings -> SettingsScreen(model, research, onSessions = { open(Screen.Sessions) }, onBack = back)
-        Screen.Sessions -> SessionsScreen(model, research, onSession = { open(Screen.OneSession(it)) }, onBack = back)
+        Screen.Sessions -> SessionsScreen(
+            model, research,
+            onSession = { open(Screen.OneSession(it)) }, onExport = { open(Screen.Export) }, onBack = back,
+        )
+        Screen.Export -> ExportScreen(model, research, onClose = back)
         is Screen.OneSession -> {
             val record = research.sessions.firstOrNull { it.id == top.id }
             if (record == null) back() else SessionScreen(record, model, research, onBack = back)

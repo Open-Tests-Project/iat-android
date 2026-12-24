@@ -6,10 +6,13 @@ import com.zsimolabs.iat.core.Session
 import com.zsimolabs.iat.core.SessionExport
 import com.zsimolabs.iat.core.SessionPlan
 import com.zsimolabs.iat.core.SessionRecord
+import com.zsimolabs.iat.core.SessionSelection
 import com.zsimolabs.iat.core.TestDefinition
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.zip.ZipInputStream
@@ -137,8 +140,8 @@ class ModelsTest {
         research.save(finished("flowers-insects"), "P02", Instant.parse("2027-01-19T10:00:00Z"), Instant.parse("2027-01-19T10:05:00Z"), environment)
         val exports = File(folder, "exports")
         val app = SessionExport.App("your.zsimolabs.iat", "2.0.0", "7")
-        val first = assertNotNull(research.export(exports, app, ZonedDateTime.of(2027, 1, 19, 11, 30, 0, 0, ZoneOffset.UTC)))
-        val second = assertNotNull(research.export(exports, app, ZonedDateTime.of(2027, 1, 19, 11, 31, 0, 0, ZoneOffset.UTC)))
+        val first = assertNotNull(research.export(exports, app, now = ZonedDateTime.of(2027, 1, 19, 11, 30, 0, 0, ZoneOffset.UTC)))
+        val second = assertNotNull(research.export(exports, app, now = ZonedDateTime.of(2027, 1, 19, 11, 31, 0, 0, ZoneOffset.UTC)))
         assertEquals("iat-export-20270119-1130.zip", first.name)
         assertEquals(listOf("iat-export-20270119-1131.zip"), exports.list()!!.toList())
 
@@ -167,5 +170,98 @@ class ModelsTest {
         research.isEnabled = true
         repeat(9) { research.save(finished(), "P$it", Instant.parse("2027-01-19T09:00:00Z").plusSeconds(it * 600L), Instant.parse("2027-01-19T09:05:00Z").plusSeconds(it * 600L), environment) }
         assertTrue(research.reliabilities.isEmpty())
+    }
+
+    /** Three sessions: two of one test on two days in Rome, the second with a time point; one of another test. */
+    private fun three(): List<SessionRecord> {
+        val research = ResearchModel(Preferences(), File(folder, "Choices"))
+        research.deleteAll()
+        research.isEnabled = true
+        // 23:30 in Rome on 18 January: still the 18th there, already past 22:00 UTC.
+        research.save(finished(), "P01", Instant.parse("2027-01-18T22:30:00Z"), Instant.parse("2027-01-18T22:35:00Z"), environment)
+        research.timePoint = "after"
+        research.save(finished(), "P02", Instant.parse("2027-01-19T09:00:00Z"), Instant.parse("2027-01-19T09:05:00Z"), environment)
+        research.save(finished("flowers-insects"), "P03", Instant.parse("2027-01-21T09:00:00Z"), Instant.parse("2027-01-21T09:05:00Z"), environment)
+        return research.sessions
+    }
+
+    @Test
+    fun `an untouched export page asks for every session and writes an empty selection`() {
+        val choices = ExportChoices(three(), ZoneId.of("Europe/Rome"))
+        assertEquals(SessionSelection(), choices.selection)
+        assertEquals(3, choices.held)
+        assertEquals(3, choices.savedCount)
+        assertTrue(choices.offersTests)
+        assertTrue(choices.offersTimePoints)
+        assertEquals(mapOf("gender-career" to 2, "flowers-insects" to 1), choices.tests.associate { it.id to it.sessions })
+        // No time point comes first, as the empty text.
+        assertEquals(listOf("" to 1, "after" to 2), choices.timePoints.map { it.id to it.sessions })
+        assertEquals(LocalDate.of(2027, 1, 18), choices.firstDay)
+        assertEquals(LocalDate.of(2027, 1, 21), choices.lastDay)
+    }
+
+    @Test
+    fun `a switch off leaves the list of those still on`() {
+        val choices = ExportChoices(three(), ZoneId.of("Europe/Rome"))
+        choices.testsOff = setOf("flowers-insects")
+        assertEquals(SessionSelection(tests = setOf("gender-career")), choices.selection)
+        assertEquals(2, choices.held)
+        choices.timePointsOff = setOf("after")
+        assertEquals(SessionSelection(tests = setOf("gender-career"), timePoints = setOf("")), choices.selection)
+        assertEquals(1, choices.held)
+        choices.timePointsOff = setOf("", "after")
+        assertEquals(0, choices.held)
+    }
+
+    @Test
+    fun `days are days of the device's calendar, whichever of the two comes first`() {
+        val rome = ZoneId.of("Europe/Rome")
+        val choices = ExportChoices(three(), rome)
+        choices.onlySomeDays = true
+        // As the page opens: from the first to the last day, so everything.
+        assertEquals(3, choices.held)
+        assertEquals(Instant.parse("2027-01-17T23:00:00Z"), choices.selection.from)
+        assertEquals(Instant.parse("2027-01-21T23:00:00Z"), choices.selection.before)
+        // The 18th alone holds the session of 23:30 in Rome.
+        choices.to = LocalDate.of(2027, 1, 18)
+        assertEquals(listOf("P01"), choices.selection.of(three()).map { it.participant })
+        // The two days the other way round give the same.
+        choices.from = LocalDate.of(2027, 1, 19)
+        assertEquals(Instant.parse("2027-01-17T23:00:00Z"), choices.selection.from)
+        assertEquals(Instant.parse("2027-01-19T23:00:00Z"), choices.selection.before)
+        assertEquals(2, choices.held)
+        // In another time zone the same sessions fall on other days.
+        val utc = ExportChoices(three(), ZoneId.of("UTC"))
+        utc.onlySomeDays = true
+        utc.to = LocalDate.of(2027, 1, 18)
+        assertEquals(1, utc.held)
+        assertEquals(Instant.parse("2027-01-18T00:00:00Z"), utc.selection.from)
+        // Switched off again, the days say nothing.
+        choices.onlySomeDays = false
+        assertEquals(SessionSelection(), choices.selection)
+    }
+
+    @Test
+    fun `one test and one time point offer no choice, and a selection reaches the zip`() {
+        val research = ResearchModel(Preferences(), File(folder, "One"))
+        research.deleteAll()
+        research.isEnabled = true
+        research.save(finished(), "P01", Instant.parse("2027-01-19T09:00:00Z"), Instant.parse("2027-01-19T09:05:00Z"), environment)
+        research.save(finished(), "P02", Instant.parse("2027-01-20T09:00:00Z"), Instant.parse("2027-01-20T09:05:00Z"), environment)
+        val choices = ExportChoices(research.sessions, ZoneId.of("UTC"))
+        assertFalse(choices.offersTests)
+        assertFalse(choices.offersTimePoints)
+        choices.onlySomeDays = true
+        choices.from = LocalDate.of(2027, 1, 20)
+        val zip = assertNotNull(
+            research.export(
+                File(folder, "exports-one"), SessionExport.App("your.zsimolabs.iat", "2.0.0", "7"), choices.selection,
+                ZonedDateTime.of(2027, 1, 21, 8, 0, 0, 0, ZoneOffset.UTC),
+            ),
+        )
+        val first = ZipInputStream(zip.inputStream()).use { it.nextEntry; it.readBytes().decodeToString() }
+        assertTrue("\"sessions\": 1," in first, first)
+        assertTrue("\"savedSessions\": 2," in first, first)
+        assertTrue("\"from\": \"2027-01-20T00:00:00.000Z\"" in first, first)
     }
 }
