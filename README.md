@@ -85,7 +85,9 @@ What the tests hold the core to:
   get every saved score again from the trials. The Swift core and a
   reference in Python, written apart from any app, write the same files.
   One session was answered with a hardware keyboard, and one does not say
-  what it was answered with, which the tables give as touch.
+  what it was answered with, which the tables give as touch. Three say how
+  large the app's window and the system's text were, one of them in dp
+  that are not whole.
   The five sessions are made by a script in `ExportExamplesTest`, which has
   to give exactly the saved ones;
 
@@ -95,12 +97,13 @@ What the tests hold the core to:
 
   writes them and their tables to a folder, for the shared repository.
 - **The shared cases of a saved session being read**
-  (`session-cases.json`): 51 files made from those five sessions. The core
-  has to refuse 18 of them, naming the format and the version of a file
-  that is not of this one, and to read 33; to give, for 19, the score or
+  (`session-cases.json`): 58 files made from those five sessions. The core
+  has to refuse 20 of them, naming the format and the version of a file
+  that is not of this one, and to read 38; to give, for 19, the score or
   the reason the case says when the trials are scored again; and to write,
-  for 20, the values the case says into the tables. The cases were taken
-  from the Swift core.
+  for 25, the values the case says into the tables. The first 51 cases
+  were taken from the Swift core; the seven about the size of the window
+  and of the text were written with this one.
 - **How a number is written in a table.** iOS rounds from the shortest
   decimal text of a number and half to the even digit (864.55 is `864.6`,
   498.85 is `498.8`); Java's `String.format` and C each round some of these
@@ -143,6 +146,11 @@ Android's backup. The app has to be built that way.
 ## Not here yet
 
 - **The app**: screens, timing on a real display, languages of the device.
+- **Reading the size of the window and of the text from the device.** A
+  saved session can hold both (`windowWidth`, `windowHeight`, `textScale`
+  in its `environment`); the core stores what it is given. The app has to
+  give the size of its window in dp when the session starts, and the
+  system's font scale to two decimals.
 - **Where the saved sessions and the imported files are kept**, and
   sharing what is exported: the core keeps both in the folders it is
   given, and writes nowhere else. The app has to give it folders inside
@@ -187,11 +195,6 @@ Android's backup. The app has to be built that way.
 - A test file written by the editor has its fields in the order of the
   alphabet, as on iOS, but not the same bytes: the two write spaces and
   some numbers in their own way. Read back, the values are the same.
-- A test of version 2 whose lists of pictures are all empty is written by
-  the editor as version 1 without those lists, so the file can be read
-  again. The Swift editor (at `3f0a30b`) writes version 1 and keeps the
-  empty lists, which a file of version 1 may not have. No shared case has
-  such a test.
 - Deleting all saved sessions removes every session the archive lists,
   whatever its file is called. The Swift core removes the files named by
   the ids of those sessions, so a session kept under another name would

@@ -124,6 +124,20 @@ data class SessionRecord(
          * screen: read [input] for the value with that default.
          */
         val responseInput: ResponseInput? = null,
+        /**
+         * The size of the app's window when the session started, in dp
+         * (points on iOS): a size of the layout, not millimetres. Both or
+         * neither. Missing in records written before the apps saved it.
+         */
+        val windowWidth: Double? = null,
+        val windowHeight: Double? = null,
+        /**
+         * The system's text size setting when the session started, as the
+         * factor it applies to ordinary body text: 1 when untouched, to two
+         * decimals. Larger text may be scaled by less, so this is not how
+         * much larger the stimulus was.
+         */
+        val textScale: Double? = null,
     ) {
         /** What the participant answered with; the touch screen when the record does not say. */
         val input: ResponseInput get() = responseInput ?: ResponseInput.TOUCH
@@ -338,6 +352,7 @@ data class SessionRecord(
             "duration_s", "reference_pairing_first", "left_target", "left_attribute",
             "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
             "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
+            "window_width", "window_height", "text_scale",
             "test_file_sha256", "time_point", "response_input",
             "error_rate", "slow_trials", "mean_latency_ms", "d_odd", "d_even",
         ) + (1..maxOf(2, pairs)).map { "d_pair_$it" }
@@ -395,6 +410,9 @@ data class SessionRecord(
                     environment.deviceModel, environment.system, environment.systemVersion,
                     environment.displayHz?.let { fixed(it, 0) } ?: "",
                     environment.appVersion, environment.appBuild,
+                    environment.windowWidth?.let { fixed(it, 1) } ?: "",
+                    environment.windowHeight?.let { fixed(it, 1) } ?: "",
+                    environment.textScale?.let { fixed(it, 2) } ?: "",
                     record.test.fileSha256 ?: "", record.timePoint ?: "", environment.input.id,
                     six(quality.errorRate), quality.slowTrials.toString(),
                     quality.meanLatencyMs?.let { fixed(it, 1) } ?: "",
@@ -524,6 +542,9 @@ data class SessionRecord(
             "display_hz" to (CodebookEntry.Kind.NUMBER to "Highest refresh rate of the display, in Hz. One frame at this rate is the resolution of the onset times."),
             "app_version" to (CodebookEntry.Kind.TEXT to "Version of the app."),
             "app_build" to (CodebookEntry.Kind.TEXT to "Build number of the app."),
+            "window_width" to (CodebookEntry.Kind.NUMBER to "Width of the app's window when the session started, in points on iOS and in dp on Android: a size of the layout, not millimetres. Empty when the session does not say."),
+            "window_height" to (CodebookEntry.Kind.NUMBER to "Height of the app's window when the session started, in the same unit as window_width."),
+            "text_scale" to (CodebookEntry.Kind.NUMBER to "The system's text size setting when the session started, as the factor it applies to ordinary body text: 1.00 when untouched. Larger text may be scaled by less. Empty when the session does not say."),
             "test_file_sha256" to (CodebookEntry.Kind.TEXT to "SHA-256 of the file the test was loaded from, in lowercase hexadecimal. Empty for the tests that come with the app."),
             "error_rate" to (CodebookEntry.Kind.NUMBER to "Share of the trials of the scored blocks with at least one wrong response, from 0 to 1."),
             "slow_trials" to (CodebookEntry.Kind.INTEGER to "Trials of the scored blocks slower than the upper limit of the scoring rules, which the score leaves out."),

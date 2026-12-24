@@ -80,7 +80,7 @@ class SessionCasesTest {
     fun theCasesAreTheVersionThisCoreKnows() {
         assertEquals("open-tests/iat-session-cases", file.getValue("format").jsonPrimitive.content)
         assertEquals(1, file.getValue("formatVersion").jsonPrimitive.int)
-        assertEquals(51, cases.size)
+        assertEquals(58, cases.size)
         assertEquals(cases.size, cases.map { it.name() }.toSet().size, "every case has a name of its own")
     }
 
@@ -155,7 +155,7 @@ class SessionCasesTest {
             }
             checked++
         }
-        assertEquals(20, checked)
+        assertEquals(25, checked)
     }
 
     @Test

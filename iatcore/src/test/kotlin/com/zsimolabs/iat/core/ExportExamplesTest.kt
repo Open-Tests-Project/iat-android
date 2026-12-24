@@ -140,9 +140,16 @@ private val iPadWithKeyboard = SessionRecord.Environment(
     onsetClock = "CADisplayLink.targetTimestamp of the first frame after the stimulus was set (resolution: one display frame)",
     responseClock = "UIPress.timestamp at key-down of the E or I key of a hardware keyboard (same time base as the onset; the keyboard's own delay is not measured)",
     responseInput = SessionRecord.ResponseInput.KEYBOARD,
+    windowWidth = 834.0, windowHeight = 1210.0, textScale = 1.0,
 )
 
-private fun android(displayHz: Double?) = SessionRecord.Environment(
+/**
+ * A Pixel 9 is 1080 by 2424 pixels at 2.625 pixels to the dp, so its sizes in
+ * dp are not round: the tables give them to one decimal.
+ */
+private fun android(displayHz: Double?, sizes: Boolean = false) = SessionRecord.Environment(
+    windowWidth = if (sizes) 1080 / 2.625 else null, windowHeight = if (sizes) 2424 / 2.625 else null,
+    textScale = if (sizes) 1.15 else null,
     app = "your.zsimolabs.iat", appVersion = "2.0", appBuild = "7",
     deviceModel = "Pixel 9", system = "Android", systemVersion = "16", displayHz = displayHz,
     onsetClock = "Choreographer frame time of the first frame after the stimulus was set (resolution: one display frame)",
@@ -265,7 +272,7 @@ fun exampleSessions(): List<SessionRecord> {
         ),
         record(
             played(coffeeTea, second, seed = 22, easyIsReference = false, fast = 700, slow = 820, wrongPercent = 9),
-            participant = "P-02, \"pilot\"", started = "2027-01-15T09:30:12.480Z", environment = android(90.0),
+            participant = "P-02, \"pilot\"", started = "2027-01-15T09:30:12.480Z", environment = android(90.0, sizes = true),
             id = "5B0C1E2A-0002-4A6B-9C3D-1F2E3A4B5C02",
             // Ends on half a tenth of a second, which the sessions table rounds up.
             lengthMs = 239_650,
@@ -286,7 +293,10 @@ fun exampleSessions(): List<SessionRecord> {
             played(coffeeTea, fifth, seed = 25, easyIsReference = true, fast = 680, slow = 900,
                 wrongPercent = 7, stopAfterBlock = 6),
             participant = "P-04", started = "2027-01-18T16:40:03.000Z",
-            environment = iPhone.copy(appVersion = "2.1", appBuild = "15", responseInput = SessionRecord.ResponseInput.TOUCH),
+            environment = iPhone.copy(
+                appVersion = "2.1", appBuild = "15", responseInput = SessionRecord.ResponseInput.TOUCH,
+                windowWidth = 402.0, windowHeight = 874.0, textScale = 1.35,
+            ),
             id = "5B0C1E2A-0005-4A6B-9C3D-1F2E3A4B5C05", timePoint = "2",
         ),
     )

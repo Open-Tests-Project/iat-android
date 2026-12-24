@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "b5eea39dd30b760a2273713bfffba029c9b8616b",
+  "commit": "bf49ea65622787f90fc20ab5e679cdadbefa36b2",
   "files": [
     {
       "from": "iat/spec.md",
       "to": "iatcore/SPEC.md",
-      "sha256": "edd7284ff9c8aa60e661574608665cad278242e3628349e481d95654747c4ae0"
+      "sha256": "622528f1f5dd1ddbcfe4779209d4d3d9551196d8219a5bbe2e184a53f3fa3477"
     },
     {
       "from": "iat/definitions/flowers-insects.json",
@@ -60,7 +60,7 @@
     {
       "from": "iat/export/sessions.json",
       "to": "iatcore/src/test/resources/export/sessions.json",
-      "sha256": "aa6ceb21955a6f93fabf44e6d545b609ee6ff4df6b8a01d688648815703f437a"
+      "sha256": "ae14644f55a320d50017ba0b80175aae25e9ff26b26aa188b9ee87436778f69a"
     },
     {
       "from": "iat/export/trials.csv",
@@ -70,12 +70,12 @@
     {
       "from": "iat/export/sessions.csv",
       "to": "iatcore/src/test/resources/export/sessions.csv",
-      "sha256": "94fa008f0b4163fd5fb6aa03c70a5877c107dcb6caa993b389372099730c5e8b"
+      "sha256": "40830f170ef50b3e610af1ba1cf51a2c9481bb7e3ff894d5b20f11e32443c1f6"
     },
     {
       "from": "iat/export/codebook.csv",
       "to": "iatcore/src/test/resources/export/codebook.csv",
-      "sha256": "854b3245f2715aa33590e45994da96c3a08d7bc529e987b426f85913a59c8720"
+      "sha256": "10c9d09f2f13357ef0b35fde7a1204bd6f2c9cc3acb8bb71bfb5b57dfa118f4b"
     },
     {
       "from": "iat/templates/standard.json",
@@ -95,7 +95,7 @@
     {
       "from": "iat/cases/session-cases.json",
       "to": "iatcore/src/test/resources/session-cases.json",
-      "sha256": "a7f408e301e2ce25b2ece91000cbfb28655935a71f1e0aa005b49bf351826a82"
+      "sha256": "9da614005ae98d80b4186e8a100a8ce1bc4a67ea41fa2607c5144133ad470aac"
     }
   ]
 }
