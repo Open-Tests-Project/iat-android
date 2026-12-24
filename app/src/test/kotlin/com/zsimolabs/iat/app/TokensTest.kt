@@ -37,4 +37,14 @@ class TokensTest {
         val problem = assertFailsWith<IllegalStateException> { Tokens(file).colour("interface.accent.light") }
         assertEquals("the tokens file has no “interface.accent.light”", problem.message)
     }
+
+    @Test
+    fun `the icon is drawn in the colours the tokens give it`() {
+        // Resources cannot read the tokens file, so the drawing has the values written in it.
+        val tokens = Tokens(file)
+        val drawing = File("src/main/res/drawable/ic_launcher_background.xml").readText()
+        val written = Regex("""fillColor="#([0-9a-fA-F]{6})"""").findAll(drawing).map { it.groupValues[1].lowercase() }.toList()
+        fun hex(name: String) = "%06x".format(tokens.colour(name) and 0xFFFFFF)
+        assertEquals(listOf(hex("project.iat.icon.band"), "ffffff", hex("project.iat.icon.field")), written)
+    }
 }

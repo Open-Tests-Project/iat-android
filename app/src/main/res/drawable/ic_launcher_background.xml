@@ -2,8 +2,8 @@
 <!-- The icon of the iOS app, drawn again for Android's shapes: a teal band,
      a thin white line, a dark field. A launcher shows the middle 72 of these
      108, so the iOS square is laid on that middle and the bands run on to
-     the edges. The colours are the iOS icon's own, measured from it; they
-     are not in the tokens file, which has no icon yet. -->
+     the edges. Resources cannot read the tokens file, so the two colours
+     are written here: project.iat.icon.band and project.iat.icon.field. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
