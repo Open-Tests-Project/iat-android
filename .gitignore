@@ -12,3 +12,11 @@ build/
 .idea/
 *.iml
 local.properties
+
+# Signed builds and keys never belong here. Android Studio writes a signed
+# build to app/release/.
+app/release/
+*.apk
+*.aab
+*.jks
+*.keystore
