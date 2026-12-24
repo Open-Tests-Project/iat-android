@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A placeholder until the project's icons are drawn: the three bands of the
-     mark, the IAT's colour above, a white band, navy below. Resources cannot
-     read the tokens file, so the three values are written here:
-     project.iat.mark, mark.band, mark.ground. -->
+<!-- The icon of the iOS app, drawn again for Android's shapes: a teal band,
+     a thin white line, a dark field. A launcher shows the middle 72 of these
+     108, so the iOS square is laid on that middle and the bands run on to
+     the edges. The colours are the iOS icon's own, measured from it; they
+     are not in the tokens file, which has no icon yet. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#003f4a" android:pathData="M0,0h108v48h-108z" />
-    <path android:fillColor="#ffffff" android:pathData="M0,48h108v8h-108z" />
-    <path android:fillColor="#02032f" android:pathData="M0,56h108v52h-108z" />
+    <path android:fillColor="#037084" android:pathData="M0,0h108v36h-108z" />
+    <path android:fillColor="#ffffff" android:pathData="M0,36h108v1.4h-108z" />
+    <path android:fillColor="#373538" android:pathData="M0,37.4h108v70.6h-108z" />
 </vector>

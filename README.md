@@ -124,9 +124,11 @@ scripts/test.sh                 # the shared files, every test, and a debug buil
 
 A debug build is `your.zsimolabs.iat.debug`, so it lives beside the app
 from the store; the app itself is `your.zsimolabs.iat`, the id of the app
-of 2013, whose record on Google Play it updates. Its version is 2.0.0, code
-7 (the app of 2013 ended at 1.0.1, code 6). The icon is a placeholder: the
-three bands of the project's mark.
+of 2013, whose record on Google Play it updates. Its version is 2.0.0. Its
+code goes up by one with every file uploaded to Google Play: the app of 2013
+ended at code 6, the first upload of this one was 7, and it is 8 now. The
+icon is the iOS app's, drawn again for Android's shapes, so that the app
+has one icon on both stores.
 
 **The export page** is the iOS app's, with the same words. A researcher
 switches off the tests and the time points that are not wanted (each is
@@ -141,6 +143,13 @@ file records an empty selection.
 **Not in this first version**, and on iOS: tests brought in from a file and
 the editor; tests with pictures (none of the three has any); answering with
 a hardware keyboard.
+
+## The page on Google Play
+
+`store/` holds what the app's page on Google Play shows: `listing.md`, the
+name and the two descriptions in English and Italian; `icon-512.png`; the
+wide picture at the top of the page; and the phone pictures, taken on an
+emulator from a debug build. They are put into the Play Console by hand.
 
 ## Running the tests
 
