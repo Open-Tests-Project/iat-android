@@ -30,6 +30,7 @@ computer, with no device and no emulator.
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
 | `TestDraft.kt` | A test being written in an editor, from a blank test, a copy or a test that exists: the id follows the name, a category's id its label, the result texts the labels; pictures added from a file, removed, renamed and described; what is still to put right; the file to save |
 | `SessionArchive.kt` | Keeps saved sessions in a folder, one file each, and reads them back newest first |
+| `SessionExport.kt` | What a researcher takes away: which saved sessions a selection holds, and the one zip of their tables, with a first file that says what the export is. The zip is written here byte by byte |
 | `ImportedTestStore.kt` | Keeps the test files a researcher brought in, one file each, with exactly the bytes that came |
 | `Folder.kt` | Writes a file so that it is never left half written |
 | `SessionRecord.kt` | A session as research data (`open-tests/iat-session`, version 1): the JSON file, the trials table, the sessions table with its quality figures, the codebook, and the split-half reliability of a sample |
@@ -101,6 +102,13 @@ What the tests hold the core to:
   ```
 
   writes them and their tables to a folder, for the shared repository.
+- **The shared selections** (`export/selection-cases.json`): 21 selections
+  of those five sessions, by test, by time point and by the instants a
+  session started between, each with the sessions it holds. The export
+  itself is one zip; `SessionExportTest` reads it back with Java's own
+  reader, and the zip it writes with `IAT_WRITE_EXAMPLES` set is the
+  example in the shared repository, where a check written in Python reads
+  it and holds its tables to the reference.
 - **The shared cases of a saved session being read**
   (`session-cases.json`): 58 files made from those five sessions. The core
   has to refuse 20 of them, naming the format and the version of a file
@@ -159,8 +167,11 @@ Android's backup. The app has to be built that way.
 - **Where the saved sessions and the imported files are kept**, and
   sharing what is exported: the core keeps both in the folders it is
   given, and writes nowhere else. The app has to give it folders inside
-  its own storage, keep them out of Android's backup, and hand the
-  exported files over.
+  its own storage, keep them out of Android's backup, and hand the zip of
+  `SessionExport` to the system's share sheet: turn the days a researcher
+  picks into the two instants of a selection, in the device's time zone,
+  write the zip to its cache, and share it through a `FileProvider`. The
+  core sends nothing.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
 - **The editor's screens.** The core has the editor's rules, and the 77
