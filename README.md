@@ -79,7 +79,7 @@ and the colours and sizes of the trial screen. The colours of the wallpaper
 | `Models.kt` | Which test is chosen; research mode, its settings, the saved sessions and their export |
 | `TestRunner.kt`, `Device.kt` | Run a session on screen and take its times from the system |
 | `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test, which ends with where to report a problem and the app's version |
-| `ProjectLine.kt` | The line "Part of the Open Tests Project" with the project's small picture, at the end of the page about the test and nowhere else: the same words in the same place in every app of the project |
+| `ProjectLine.kt` | The line "Part of the Open Tests Project" with the project's small picture and a link to the project, at the end of the page about the test and nowhere else: the same words in the same place in every app of the project |
 | `TestScreen.kt` | Instructions, the trial screen, and the way out of a session |
 | `ResultScreen.kt` | The score on its scale and what it suggests, or a thank-you |
 | `SettingsScreen.kt`, `SessionsScreen.kt` | The researcher's screens: settings, saved sessions, one session |
@@ -112,6 +112,14 @@ there so that no other app can send it messages.) Saved sessions are in the part
 leaves out of every backup, and nothing of the app goes to a backup or to
 another device. A zip is written to the app's cache and handed to the app
 the researcher picks, and only that file.
+
+**The end of the about page** is the same in every app of the project, in
+this order: where the source code is, where to report a problem or offer a
+change (an issue or a pull request on GitHub), an address to write to for
+someone who does not use GitHub, the line "Part of the Open Tests Project"
+with a link to the project, and the app's version. The app opens none of
+these itself: a link asks the system for a browser, and the address for the
+device's own mail app, which writes and sends the message.
 
 **Building it** needs the Android SDK with the platform the app compiles
 against (37.2 today; the app is built for Android 16, `targetSdk` 36, and

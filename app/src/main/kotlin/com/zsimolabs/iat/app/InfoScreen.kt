@@ -81,6 +81,8 @@ fun InfoScreen(strings: Strings, onBack: () -> Unit) {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 Text(annotated(strings.openSource, link))
                 Text(annotated(strings.feedback, link))
+                // For someone who has no account there: the address opens the device's own mail app.
+                Text(annotated(strings.contact, link))
                 // What a report of a problem should say: which version this is.
                 ProjectLine(strings, Modifier.padding(top = 8.dp))
                 Text(

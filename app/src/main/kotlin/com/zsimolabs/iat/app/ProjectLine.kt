@@ -29,7 +29,7 @@ object ProjectMark {
 
 /**
  * The one line that says the app belongs to the Open Tests Project, with
- * the project's picture beside it. The same words in the same place in
+ * the project's picture beside it and a link to the project on its name. The same words in the same place in
  * every app of the project: at the end of the about page, and nowhere a
  * participant is on the way to a test.
  */
@@ -51,6 +51,10 @@ fun ProjectLine(strings: Strings, modifier: Modifier = Modifier) {
                 topLeft = Offset(0f, size.height * ProjectMark.UPPER), size = Size(size.width, size.height * ProjectMark.BAND),
             )
         }
-        Text(strings.partOfProject, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // The project's name is a link to its page.
+        Text(
+            annotated(strings.partOfProject, MaterialTheme.colorScheme.primary),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
