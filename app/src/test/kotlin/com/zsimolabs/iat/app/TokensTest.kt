@@ -33,6 +33,16 @@ class TokensTest {
     }
 
     @Test
+    fun `the picture beside the project's line is the project's, in its three colours`() {
+        val tokens = Tokens(file)
+        assertEquals(tokens.colour("project.hub.mark"), tokens.markHub)
+        assertEquals(tokens.colour("mark.band"), tokens.markBand)
+        assertEquals(tokens.colour("mark.ground"), tokens.markGround)
+        // The upper band and the white band leave the navy the lower half, as in the project's picture.
+        assertEquals(0.49f, ProjectMark.UPPER + ProjectMark.BAND, 0.0001f)
+    }
+
+    @Test
     fun `a name that is not there says so`() {
         val problem = assertFailsWith<IllegalStateException> { Tokens(file).colour("interface.accent.light") }
         assertEquals("the tokens file has no “interface.accent.light”", problem.message)

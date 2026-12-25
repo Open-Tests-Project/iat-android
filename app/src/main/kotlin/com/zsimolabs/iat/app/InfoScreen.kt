@@ -82,6 +82,7 @@ fun InfoScreen(strings: Strings, onBack: () -> Unit) {
                 Text(annotated(strings.openSource, link))
                 Text(annotated(strings.feedback, link))
                 // What a report of a problem should say: which version this is.
+                ProjectLine(strings, Modifier.padding(top = 8.dp))
                 Text(
                     "${strings.appVersion} ${Device.app.version} (${Device.app.build})",
                     Modifier.testTag("appVersion"),

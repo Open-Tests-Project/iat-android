@@ -69,6 +69,11 @@ class Tokens(text: String) {
     val textSecondary = pair("interface.text-secondary")
     val border = pair("interface.border")
 
+    // The project's picture, beside the line that says the app is part of the project.
+    val markHub = colour("project.hub.mark")
+    val markBand = colour("mark.band")
+    val markGround = colour("mark.ground")
+
     // Sizes of the instrument, in dp, before the system's text size.
     val stimulusText = number("size.stimulus-text")
     val errorMark = number("size.error-mark")
