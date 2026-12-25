@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "0caafa2926c0f17c50cd1977a770fca1525dce4f",
+  "commit": "9af9b3be00ee2323e984c54a39e95fcfcf072aef",
   "files": [
     {
       "from": "iat/spec.md",
@@ -10,17 +10,17 @@
     {
       "from": "iat/definitions/flowers-insects.json",
       "to": "iatcore/src/main/resources/iat-definitions/flowers-insects.json",
-      "sha256": "8a1abfd2c55151bd87324dc9329391f4810548721349f047e5782b3ffa969000"
+      "sha256": "15d7a2f6e4042ab1b5ce221905d59f110dc3ea8369aeaf1f9a4097bf756c0460"
     },
     {
       "from": "iat/definitions/gender-career.json",
       "to": "iatcore/src/main/resources/iat-definitions/gender-career.json",
-      "sha256": "89e84eabfd76edac5791478145fafa0257569e423b5feeeb63a658652a75558e"
+      "sha256": "027e12286a9f88141b58e496195aa30344a7dc26f730e1d5d1d63e53ae51c2ec"
     },
     {
       "from": "iat/definitions/gender-science.json",
       "to": "iatcore/src/main/resources/iat-definitions/gender-science.json",
-      "sha256": "b2c4c4822a7d8a385acbe9c065cd8889ccc65e70d5cb53c5120890c47d943044"
+      "sha256": "89db1b1338260412a732e7475570d20349a997e908afa352a4054cdb43885cc8"
     },
     {
       "from": "iat/vectors/dscore-vectors.json",
@@ -45,7 +45,7 @@
     {
       "from": "iat/examples/shapes-pictures.json",
       "to": "iatcore/src/test/resources/examples/shapes-pictures.json",
-      "sha256": "b4437aa61d545906e0a02accdf64dc75bc45037aabf509d812bba034189039e7"
+      "sha256": "d0c5979ee7fb96c248e1bbbcac39785652d97c4b62def9580a495d5cc6b4ec8e"
     },
     {
       "from": "iat/examples/coffee-single-target.json",
@@ -95,7 +95,7 @@
     {
       "from": "iat/cases/draft-cases.json",
       "to": "iatcore/src/test/resources/draft-cases.json",
-      "sha256": "f2dd7ccb4e36b55c3651b4886b06ba634d84cec8126c081bfd31271106ec760a"
+      "sha256": "97117def9441d5727f87760a262d2de4a4fbeee0e3ec5db6dc7d6ba1b20a4354"
     },
     {
       "from": "iat/cases/session-cases.json",

@@ -20,7 +20,7 @@ android {
         // Google Play takes nothing built for less than Android 16.
         targetSdk = 36
         // The app of 2013 ended at code 6, version 1.0.1.
-        versionCode = 8
+        versionCode = 9
         versionName = "2.0.0"
     }
 
