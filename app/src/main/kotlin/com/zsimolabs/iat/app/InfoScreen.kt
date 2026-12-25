@@ -84,7 +84,7 @@ fun InfoScreen(strings: Strings, onBack: () -> Unit) {
                 // For someone who has no account there: the address opens the device's own mail app.
                 Text(annotated(strings.contact, link))
                 // What a report of a problem should say: which version this is.
-                ProjectLine(strings, Modifier.padding(top = 8.dp))
+                ProjectLine(strings)
                 Text(
                     "${strings.appVersion} ${Device.app.version} (${Device.app.build})",
                     Modifier.testTag("appVersion"),

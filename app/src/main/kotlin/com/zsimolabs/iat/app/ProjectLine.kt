@@ -2,8 +2,10 @@ package com.zsimolabs.iat.app
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +17,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
 /** The project's picture: its own colour above, a white band, navy below. */
@@ -29,16 +36,27 @@ object ProjectMark {
 
 /**
  * The one line that says the app belongs to the Open Tests Project, with
- * the project's picture beside it and a link to the project on its name. The same words in the same place in
- * every app of the project: at the end of the about page, and nowhere a
- * participant is on the way to a test.
+ * the project's picture beside it. The whole line is one link to the
+ * project, 48 dp tall: its name alone, in small text, is too thin to
+ * touch. The same words in the same place in every app of the project: at
+ * the end of the about page, and nowhere a participant is on the way to a
+ * test.
  */
 @Composable
 fun ProjectLine(strings: Strings, modifier: Modifier = Modifier) {
     val tokens = LocalTokens.current
     val shape = RoundedCornerShape(percent = 22)
+    val browser = LocalUriHandler.current
+    val linkColour = MaterialTheme.colorScheme.primary
+    val words = pieces(strings.partOfProject)
+    val address = words.filterIsInstance<Piece.Link>().first().address
     Row(
-        modifier.testTag("projectLine"),
+        modifier.testTag("projectLine")
+            .clickable {
+                // A device with nothing that opens a page: the line then does nothing.
+                try { browser.openUri(address) } catch (_: IllegalArgumentException) { }
+            }
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // The picture says nothing the words do not: a screen reader reads the words.
@@ -51,9 +69,14 @@ fun ProjectLine(strings: Strings, modifier: Modifier = Modifier) {
                 topLeft = Offset(0f, size.height * ProjectMark.UPPER), size = Size(size.width, size.height * ProjectMark.BAND),
             )
         }
-        // The project's name is a link to its page.
         Text(
-            annotated(strings.partOfProject, MaterialTheme.colorScheme.primary),
+            buildAnnotatedString {
+                for (piece in words) when (piece) {
+                    is Piece.Plain -> append(piece.text)
+                    is Piece.Italic -> append(piece.text)
+                    is Piece.Link -> withStyle(SpanStyle(color = linkColour, textDecoration = TextDecoration.Underline)) { append(piece.text) }
+                }
+            },
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
