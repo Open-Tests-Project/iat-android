@@ -45,10 +45,10 @@ fun BackButton(strings: Strings, onBack: () -> Unit) {
     }
 }
 
-/** What the IAT is, how the test works, the sources and the licence. */
+/** What the IAT is, what the chosen test measures ([aboutTest], from its file), how the test works, the sources and the licence. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InfoScreen(strings: Strings, onBack: () -> Unit) {
+fun InfoScreen(strings: Strings, aboutTest: String?, onBack: () -> Unit) {
     var showsLicence by remember { mutableStateOf(false) }
     val link = MaterialTheme.colorScheme.primary
     Scaffold(
@@ -64,7 +64,8 @@ fun InfoScreen(strings: Strings, onBack: () -> Unit) {
     ) { inner ->
         Box(Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).testTag("infoPage"), Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 700.dp).fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                for (paragraph in strings.about) Text(paragraph)
+                Text(strings.about)
+                aboutTest?.let { Text(it) }
 
                 Heading(strings.howItWorksTitle, Modifier.padding(top = 8.dp))
                 for (paragraph in strings.howItWorks) Text(paragraph)

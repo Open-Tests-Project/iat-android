@@ -79,7 +79,7 @@ and the colours and sizes of the trial screen. The colours of the wallpaper
 | `Strings.kt` | The app's own texts in English and Italian, written by a script from the Markdown files in `texts/` ([below](#the-apps-texts)). A test's texts are in its file |
 | `Models.kt` | Which test is chosen; research mode, its settings, the saved sessions and their export |
 | `TestRunner.kt`, `Device.kt` | Run a session on screen and take its times from the system |
-| `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test, which ends with where to report a problem and the app's version |
+| `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test, which says what the chosen test measures and ends with where to report a problem and the app's version |
 | `ProjectLine.kt` | The line "Part of the Open Tests Project" with the project's small picture and a link to the project, at the end of the page about the test and nowhere else: the same words in the same place in every app of the project |
 | `TestScreen.kt` | Instructions, the trial screen, and the way out of a session |
 | `ResultScreen.kt` | The score on its scale and what it suggests, or a thank-you |

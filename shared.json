@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "adb38d18d194060735c6242008832e1aca5dedd8",
+  "commit": "7140c333f75ec9eb424d1cc41e8d81c9906422ca",
   "files": [
     {
       "from": "iat/spec.md",
@@ -10,17 +10,17 @@
     {
       "from": "iat/definitions/flowers-insects.json",
       "to": "iatcore/src/main/resources/iat-definitions/flowers-insects.json",
-      "sha256": "75c9bf868d730f58e25c5f02990ab2b8369d45c569a4cbfa77aed493368a6728"
+      "sha256": "d6774900b4650ec4d7a5faa02fb3ec772ffd8ea80bde6c4555a3a7e86a38abf5"
     },
     {
       "from": "iat/definitions/gender-career.json",
       "to": "iatcore/src/main/resources/iat-definitions/gender-career.json",
-      "sha256": "aa239bc1e3801071cc4024256e2d1280733c97664fc39251d7a0da33c6347f1e"
+      "sha256": "b9f6e0ac7cda0fa53448c5654cc5cb45aa77a79983fe0e0892061ed3e4818189"
     },
     {
       "from": "iat/definitions/gender-science.json",
       "to": "iatcore/src/main/resources/iat-definitions/gender-science.json",
-      "sha256": "3795c02a9aca9a8bb0f1d2674d4bfb99bfdea8b5241bea2bd08c9412e4b41816"
+      "sha256": "9c0afd06a5f9d7345a085f78b885827e536a7464dae604d4a28b5757128219ad"
     },
     {
       "from": "iat/vectors/dscore-vectors.json",
@@ -95,7 +95,7 @@
     {
       "from": "iat/cases/draft-cases.json",
       "to": "iatcore/src/test/resources/draft-cases.json",
-      "sha256": "a37a6d0aa852894206142e1b0cab2f093cd975111e7bc773fee2e730ab24dde0"
+      "sha256": "958a93bd6f02b7488ac782dc9a0129aa3fd0346167003ab2b6e33eb9314846bd"
     },
     {
       "from": "iat/cases/session-cases.json",
@@ -110,17 +110,17 @@
     {
       "from": "scripts/texts.py",
       "to": "scripts/texts.py",
-      "sha256": "affcd37bfd429d9b8c905f8b165660bc8987a1b14bbe8018eb25492a2d798c01"
+      "sha256": "71e01424bbcd373db39da09c34c2c9aa51d8e5b52dea8915a19ed80de57caa22"
     },
     {
       "from": "texts/common.md",
       "to": "texts/common.md",
-      "sha256": "8bc1d915c063b46f8eb5e15f2cecda4e6bed968b3bc4b63928f687febc572279"
+      "sha256": "3bd50d67e36ae421423d3ed512126e645b063e921f471aebc837b3df627a4a39"
     },
     {
       "from": "iat/texts/app.md",
       "to": "texts/iat.md",
-      "sha256": "42c4c766e3233df704d26d049ab54c78f04c2ef160e080333f6d4030261726c8"
+      "sha256": "e2a84c5b4100d6f33513fbc294120b606625b587138ae6f146e65c5400a02a80"
     }
   ]
 }

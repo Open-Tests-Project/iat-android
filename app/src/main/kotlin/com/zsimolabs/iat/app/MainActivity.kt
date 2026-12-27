@@ -72,7 +72,7 @@ private fun Screens(top: Screen, model: AppModel, research: ResearchModel, open:
                 open(Screen.Test(TestLaunch(model.definition, model.language, research.pairingOrder, participant)))
             },
         )
-        Screen.Info -> InfoScreen(model.strings, onBack = back)
+        Screen.Info -> InfoScreen(model.strings, model.texts.about, onBack = back)
         Screen.Settings -> SettingsScreen(model, research, onSessions = { open(Screen.Sessions) }, onBack = back)
         Screen.Sessions -> SessionsScreen(
             model, research,

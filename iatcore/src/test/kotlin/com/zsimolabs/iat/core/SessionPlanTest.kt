@@ -65,7 +65,7 @@ class SessionPlanTest {
         val p = plan(language = "it", sides = SideAssignment(listOf("male", "female"), listOf("career", "family")))
         assertEquals("it", p.language)
         assertEquals(listOf("Maschi", "Lavoro"), p.blocks[2].left.map { it.text })
-        assertTrue(p.blocks[0].instructions.startsWith("Nella parte alta dello schermo"))
+        assertTrue(p.blocks[0].instructions.startsWith("In alto sono indicate 2 categorie"))
     }
 
     @Test
