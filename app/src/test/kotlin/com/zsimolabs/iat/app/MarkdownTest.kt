@@ -27,7 +27,7 @@ class MarkdownTest {
     @Test
     fun `every text of the app reads as pieces, and every link is to https`() {
         for (strings in listOf(Strings.english, Strings.italian)) {
-            val texts = strings.about + strings.howItWorks + Strings.references +
+            val texts = strings.about + strings.howItWorks + strings.references +
                 listOf(strings.moreInfo, strings.openSource, strings.feedback)
             for (text in texts) {
                 val pieces = pieces(text)

@@ -71,7 +71,7 @@ fun InfoScreen(strings: Strings, onBack: () -> Unit) {
                 Text(annotated(strings.moreInfo, link))
 
                 Heading(strings.referencesTitle, Modifier.padding(top = 8.dp))
-                for (reference in Strings.references) {
+                for (reference in strings.references) {
                     Row(Modifier.height(IntrinsicSize.Min)) {
                         Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
                         Text(annotated(reference, link), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyMedium)

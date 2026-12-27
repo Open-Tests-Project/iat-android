@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "5dadbeb32c325ff4f6879f63744522b967be3664",
+  "commit": "adb38d18d194060735c6242008832e1aca5dedd8",
   "files": [
     {
       "from": "iat/spec.md",
@@ -106,6 +106,21 @@
       "from": "design/open-tests.tokens.json",
       "to": "app/src/main/assets/design/open-tests.tokens.json",
       "sha256": "586403e35e6695072cf05893034376cd9fee23ef3cfc5d5f1885b710c4b4b144"
+    },
+    {
+      "from": "scripts/texts.py",
+      "to": "scripts/texts.py",
+      "sha256": "affcd37bfd429d9b8c905f8b165660bc8987a1b14bbe8018eb25492a2d798c01"
+    },
+    {
+      "from": "texts/common.md",
+      "to": "texts/common.md",
+      "sha256": "8bc1d915c063b46f8eb5e15f2cecda4e6bed968b3bc4b63928f687febc572279"
+    },
+    {
+      "from": "iat/texts/app.md",
+      "to": "texts/iat.md",
+      "sha256": "42c4c766e3233df704d26d049ab54c78f04c2ef160e080333f6d4030261726c8"
     }
   ]
 }

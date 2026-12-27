@@ -1,0 +1,8 @@
+{
+  "shared": ["texts/common.md", "texts/iat.md"],
+  "own": "texts/android.md",
+  "kotlin": {
+    "file": "app/src/main/kotlin/com/zsimolabs/iat/app/Strings.kt",
+    "package": "com.zsimolabs.iat.app"
+  }
+}

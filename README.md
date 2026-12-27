@@ -76,7 +76,7 @@ and the colours and sizes of the trial screen. The colours of the wallpaper
 |---|---|
 | `MainActivity.kt` | Starts the app and holds its screens, one on top of the other |
 | `Tokens.kt`, `Theme.kt` | Read the tokens file and turn it into Material's colours |
-| `Strings.kt` | The app's own texts in English and Italian, those of the iOS app. A test's texts are in its file |
+| `Strings.kt` | The app's own texts in English and Italian, written by a script from the Markdown files in `texts/` ([below](#the-apps-texts)). A test's texts are in its file |
 | `Models.kt` | Which test is chosen; research mode, its settings, the saved sessions and their export |
 | `TestRunner.kt`, `Device.kt` | Run a session on screen and take its times from the system |
 | `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test, which ends with where to report a problem and the app's version |
@@ -179,8 +179,8 @@ emulator from a debug build. They are put into the Play Console by hand.
 scripts/test.sh
 ```
 
-It checks the shared files, runs the tests of the core and of the app, and
-builds the app. Gradle needs a Java; when none is set up, the script uses
+It checks the shared files and the file of texts, runs the tests of the core
+and of the app, and builds the app. Gradle needs a Java; when none is set up, the script uses
 the one inside Android Studio.
 
 `.github/workflows/tests.yml` asks GitHub to run the same script at every
@@ -275,6 +275,26 @@ python3 scripts/shared_files.py update    # take them again from the shared repo
 ```
 
 A change to one of them is made in the shared repository first.
+
+## The app's texts
+
+No sentence of the app is written in the code. They are in three files, each
+over the one before it:
+
+| File | What it holds |
+|---|---|
+| `texts/common.md` | What every app of the project says alike. A shared file |
+| `texts/iat.md` | What the IAT's apps say on every platform. A shared file |
+| `texts/android.md` | What only this app says, and any shared text it has to say in its own way, with the reason |
+
+```sh
+python3 scripts/texts.py app            # write Strings.kt from them
+python3 scripts/texts.py app --check    # is Strings.kt what they give?
+```
+
+A shared text is changed in the shared repository and taken with
+`shared_files.py update`; then the script is run. The form of the files is
+described at the top of `scripts/texts.py`.
 
 ## Privacy page
 
