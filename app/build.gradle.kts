@@ -20,8 +20,8 @@ android {
         // Google Play takes nothing built for less than Android 16.
         targetSdk = 36
         // The app of 2013 ended at code 6, version 1.0.1.
-        versionCode = 9
-        versionName = "2.0.0"
+        versionCode = 10
+        versionName = "2.0.1"
     }
 
     buildTypes {
@@ -30,8 +30,13 @@ android {
         debug {
             applicationIdSuffix = ".debug"
         }
+        // Google Play asks for optimised code from February 2027: what is not
+        // used is left out and names are shortened (R8). The libraries bring
+        // their own rules; the app needs none.
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 

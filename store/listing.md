@@ -3,7 +3,7 @@
 The texts and pictures of the store listing, kept here so that they change
 with the app. They are typed into the Play Console by hand; nothing here is
 sent by itself. Google's limits: a name of 30 characters, a short
-description of 80, a full description of 4000.
+description of 80, a full description of 4000, release notes of 500.
 
 ## English (en-US)
 
@@ -38,6 +38,11 @@ This version was written again from the start. Its score follows the improved sc
 
 The app is free and open source (MIT licence), part of the Open Tests Project: github.com/Open-Tests-Project/iat-android
 
+**Release notes, 2.0.1:**
+
+The app is much smaller to download. It works as before, and your saved sessions stay on the device.
+The files inside an export now carry the minute of the export, without seconds. The data are the same.
+
 ## Italiano (it-IT)
 
 **Nome:** Implicit Association Test
@@ -70,6 +75,11 @@ VERSIONE 2.0
 Questa versione è stata riscritta da capo. Il punteggio segue l'algoritmo di calcolo migliorato: i risultati non sono confrontabili con quelli della versione 1.
 
 L'app è gratuita e open source (licenza MIT) e fa parte dell'Open Tests Project: github.com/Open-Tests-Project/iat-android
+
+**Note di rilascio, 2.0.1:**
+
+L'app è molto più leggera da scaricare. Funziona come prima e le sessioni salvate restano sul dispositivo.
+I file dentro un'esportazione riportano ora il minuto dell'esportazione, senza i secondi. I dati sono gli stessi.
 
 ## Pictures
 

@@ -8,8 +8,9 @@ beside a score from the other.
 **There is a core and, since 24 December 2026, a first app around it.**
 The app gives the three tests that come with it, has a research mode that
 saves every session on the device, and hands the saved sessions, all or a
-choice of them, over as one zip through Android's share sheet. It has run whole sessions on an emulator;
-it has not yet been tried on a real phone, and it is not on Google Play.
+choice of them, over as one zip through Android's share sheet. Version 2.0.0
+has been on [Google Play](https://play.google.com/store/apps/details?id=your.zsimolabs.iat)
+since 26 December 2026, after a trial on a real phone.
 
 The app of 2013 (version 1.0.1, an Eclipse project) is in this repository's
 history, at the commit `1bb793c`: `git checkout 1bb793c` shows it.
@@ -133,11 +134,23 @@ scripts/test.sh                 # the shared files, every test, and a debug buil
 
 A debug build is `your.zsimolabs.iat.debug`, so it lives beside the app
 from the store; the app itself is `your.zsimolabs.iat`, the id of the app
-of 2013, whose record on Google Play it updates. Its version is 2.0.0. Its
+of 2013, whose record on Google Play it updates. Its version is 2.0.1. Its
 code goes up by one with every file uploaded to Google Play: the app of 2013
-ended at code 6, the first upload of this one was 7, and it is 8 now. The
-icon is the iOS app's, drawn again for Android's shapes, so that the app
-has one icon on both stores.
+ended at code 6, the first upload of this one was 7, the public 2.0.0 is 9,
+and it is 10 now. The icon is the iOS app's, drawn again for Android's
+shapes, so that the app has one icon on both stores.
+
+The release build is optimised (R8): what is not used is left out and names
+are shortened, which Google Play asks for from February 2027. The code goes
+from 26 MB to under 3, the package from 9.6 MB to 1.8. The unit tests run on
+the code before that step, so the release has to be tried by hand: on
+27 December 2026, on an emulator, two whole sessions (Gender – Career in
+English, Flowers – Insects in Italian) and their export, and three sessions
+saved by the app before it was optimised, opened and exported again
+unchanged. The shared repository's `scripts/check_zip.py` accepts both
+exports. Each build writes `app/build/outputs/mapping/release/mapping.txt`,
+which turns the short names of a crash report back into the real ones: it is
+uploaded to Google Play with the build it belongs to.
 
 **The export page** is the iOS app's, with the same words. A researcher
 switches off the tests and the time points that are not wanted (each is
@@ -272,15 +285,14 @@ Android's backup. The app has to be built that way.
 
 ## Not here yet
 
-- **A real phone.** The app has run on an emulator only. Its times on a
-  real display, a screen of 90 or 120 Hz, two thumbs at once, a screen
-  reader and a tablet have not been tried.
+- **More real devices.** The app has been tried on one phone. Its times on
+  a real display have not been read from an export, and a screen of 90 or
+  120 Hz, a screen reader and a tablet have not been tried.
 - **Tests that drive the screens**, kept in the repository. The script
   that played the sessions on the emulator is not here.
 - **Tests brought in from a file, and the editor.** The core keeps the
   imported files in the folder it is given; the app has no screen for
   them yet.
-- **A build for Google Play**, signed with the key of the app of 2013.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
 - **The editor's screens.** The core has the editor's rules, and the 77
