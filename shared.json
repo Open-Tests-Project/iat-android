@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "9af9b3be00ee2323e984c54a39e95fcfcf072aef",
+  "commit": "5dadbeb32c325ff4f6879f63744522b967be3664",
   "files": [
     {
       "from": "iat/spec.md",
@@ -10,17 +10,17 @@
     {
       "from": "iat/definitions/flowers-insects.json",
       "to": "iatcore/src/main/resources/iat-definitions/flowers-insects.json",
-      "sha256": "15d7a2f6e4042ab1b5ce221905d59f110dc3ea8369aeaf1f9a4097bf756c0460"
+      "sha256": "75c9bf868d730f58e25c5f02990ab2b8369d45c569a4cbfa77aed493368a6728"
     },
     {
       "from": "iat/definitions/gender-career.json",
       "to": "iatcore/src/main/resources/iat-definitions/gender-career.json",
-      "sha256": "027e12286a9f88141b58e496195aa30344a7dc26f730e1d5d1d63e53ae51c2ec"
+      "sha256": "aa239bc1e3801071cc4024256e2d1280733c97664fc39251d7a0da33c6347f1e"
     },
     {
       "from": "iat/definitions/gender-science.json",
       "to": "iatcore/src/main/resources/iat-definitions/gender-science.json",
-      "sha256": "89db1b1338260412a732e7475570d20349a997e908afa352a4054cdb43885cc8"
+      "sha256": "3795c02a9aca9a8bb0f1d2674d4bfb99bfdea8b5241bea2bd08c9412e4b41816"
     },
     {
       "from": "iat/vectors/dscore-vectors.json",
@@ -45,7 +45,7 @@
     {
       "from": "iat/examples/shapes-pictures.json",
       "to": "iatcore/src/test/resources/examples/shapes-pictures.json",
-      "sha256": "d0c5979ee7fb96c248e1bbbcac39785652d97c4b62def9580a495d5cc6b4ec8e"
+      "sha256": "c28c0cf1f7e9e826cc68861b4328285d4dcd70690103965457f7317efb8a670d"
     },
     {
       "from": "iat/examples/coffee-single-target.json",
@@ -95,7 +95,7 @@
     {
       "from": "iat/cases/draft-cases.json",
       "to": "iatcore/src/test/resources/draft-cases.json",
-      "sha256": "97117def9441d5727f87760a262d2de4a4fbeee0e3ec5db6dc7d6ba1b20a4354"
+      "sha256": "a37a6d0aa852894206142e1b0cab2f093cd975111e7bc773fee2e730ab24dde0"
     },
     {
       "from": "iat/cases/session-cases.json",
@@ -105,7 +105,7 @@
     {
       "from": "design/open-tests.tokens.json",
       "to": "app/src/main/assets/design/open-tests.tokens.json",
-      "sha256": "1700d28306f7c70de69232cb5e6276bfc578d34f946d924168f82b0cacb23ee6"
+      "sha256": "586403e35e6695072cf05893034376cd9fee23ef3cfc5d5f1885b710c4b4b144"
     }
   ]
 }
