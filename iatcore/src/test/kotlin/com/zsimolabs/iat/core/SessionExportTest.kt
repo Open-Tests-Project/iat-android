@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.security.MessageDigest
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.zip.ZipInputStream
@@ -128,6 +129,18 @@ class SessionExportTest {
         assertEquals("20270119-0905", SessionExport.stamp(now))
         assertEquals("20261231-2359", SessionExport.stamp(ZonedDateTime.of(2026, 12, 31, 23, 59, 59, 0, ZoneId.of("America/Los_Angeles"))))
         assertEquals("20270301-0007", SessionExport.stamp(ZonedDateTime.of(2027, 3, 1, 0, 7, 0, 0, ZoneId.of("UTC"))))
+    }
+
+    @Test
+    fun theTimeOfEachFileIsTheMinuteOfTheStamp() {
+        assertEquals(30, now.second)
+        val zip = checkNotNull(SessionExport.of(saved, SessionSelection(), app, now)).zip
+        val times = ZipInputStream(ByteArrayInputStream(zip)).use { stream ->
+            generateSequence { stream.nextEntry }.map { it.timeLocal }.toList()
+        }
+        assertEquals(List(times.size) { LocalDateTime.of(2027, 1, 19, 9, 5, 0) }, times)
+        // The two bytes themselves, in the first file's header: hour, minute, no seconds.
+        assertEquals((9 shl 11) or (5 shl 5), (zip[10].toInt() and 0xFF) or ((zip[11].toInt() and 0xFF) shl 8))
     }
 
     @Test

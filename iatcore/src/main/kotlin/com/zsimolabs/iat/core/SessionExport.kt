@@ -139,7 +139,8 @@ class SessionExport private constructor(
          * such a zip must be, and its check reads this one.
          */
         internal fun zipped(files: List<File>, time: LocalDateTime): ByteArray {
-            val dosTime = (time.hour shl 11) or (time.minute shl 5) or (time.second / 2)
+            // The time of each file is the minute of the stamp: no seconds.
+            val dosTime = (time.hour shl 11) or (time.minute shl 5)
             val dosDate = ((time.year - 1980) shl 9) or (time.monthValue shl 5) or time.dayOfMonth
             val out = ByteArrayOutputStream()
             val directory = ByteArrayOutputStream()
