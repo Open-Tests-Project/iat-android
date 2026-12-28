@@ -22,7 +22,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Hands an exported zip to the app the researcher picks, and only that file. -->
+        <!-- Hands an exported zip or a test file to the app the researcher picks, and only that file. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

@@ -1,5 +1,6 @@
 package com.zsimolabs.iat.core
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -534,6 +535,14 @@ class TestDraft private constructor(
         internal const val NEW_TEST_ID = "new-test"
 
         /**
+         * Writes a text in Latin letters, "чай" as "čaj". Plain Java has no
+         * rules for this and the system does: an app gives its own here once,
+         * when it starts.
+         */
+        @Volatile
+        var latinLetters: (String) -> String = { it }
+
+        /**
          * The most the files of a test's pictures may weigh together, in
          * bytes, for an editor to add one more: 6 MB. In base64 that is 8 MB
          * of the 10 MB a test file may be, which leaves room for the rest.
@@ -602,13 +611,12 @@ class TestDraft private constructor(
          * caffè" gives "te-e-caffe". Letters lose their accents; whatever
          * lies between letters and digits becomes one hyphen.
          *
-         * A name in another script than the Latin one gives nothing here.
-         * The iOS app turns such a name into Latin letters with the system's
-         * rules; an Android app can do the same before it sets the id.
+         * A name in another script than the Latin one is first turned into
+         * Latin letters by [latinLetters]; without it, it gives nothing.
          */
         fun slug(text: String, maxLength: Int = 56): String {
             // Kotlin has no full case folding: lowercase, and the one letter that folds to two.
-            val folded = text.lowercase(Locale.ROOT).replace("ß", "ss")
+            val folded = latinLetters(text).lowercase(Locale.ROOT).replace("ß", "ss")
             val plain = Normalizer.normalize(folded, Normalizer.Form.NFKD)
             val slug = StringBuilder()
             var gap = false
@@ -660,7 +668,10 @@ private val fileJson = Json {
  * alphabet, so that the same definition always gives the same bytes and the
  * same fingerprint. A whole number is written without a fraction.
  */
-fun TestDefinition.fileBytes(): ByteArray {
+fun TestDefinition.fileBytes(): ByteArray = tidyFile(TestDefinition.serializer(), this)
+
+/** A value as the text of a file, its fields in the order of the alphabet. */
+internal fun <T> tidyFile(serializer: KSerializer<T>, value: T): ByteArray {
     fun tidy(element: JsonElement): JsonElement = when (element) {
         is JsonObject -> JsonObject(element.toSortedMap().mapValues { tidy(it.value) })
         is JsonArray -> JsonArray(element.map(::tidy))
@@ -669,7 +680,7 @@ fun TestDefinition.fileBytes(): ByteArray {
             if (number != null && number == Math.rint(number) && Math.abs(number) < 9e15) JsonPrimitive(number.toLong()) else element
         }
     }
-    val tree = tidy(fileJson.encodeToJsonElement(TestDefinition.serializer(), this))
+    val tree = tidy(fileJson.encodeToJsonElement(serializer, value))
     return (fileJson.encodeToString(JsonElement.serializer(), tree) + "\n").encodeToByteArray()
 }
 

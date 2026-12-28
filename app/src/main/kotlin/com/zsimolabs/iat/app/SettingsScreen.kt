@@ -1,5 +1,7 @@
 package com.zsimolabs.iat.app
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +19,11 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -25,10 +32,17 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -36,9 +50,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.zsimolabs.iat.core.PairingOrder
 import com.zsimolabs.iat.core.TestDefinition
+import com.zsimolabs.iat.core.TestDraft
+import com.zsimolabs.iat.core.TestFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The label of a pairing order for a test, for example "Male + Career first". */
 fun pairingLabel(order: PairingOrder, definition: TestDefinition, language: String, strings: Strings): String {
@@ -53,10 +74,18 @@ fun pairingLabel(order: PairingOrder, definition: TestDefinition, language: Stri
     return Strings.fill(strings.pairingFirst, "pairing" to "${label(reference.target)} + ${label(attribute)}")
 }
 
-/** Which test to give, and research mode with what it saves. */
+/** Which test to give, the researcher's own tests, and research mode with what it saves. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(model: AppModel, research: ResearchModel, onSessions: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(
+    model: AppModel,
+    research: ResearchModel,
+    library: TestLibrary,
+    onOwnTest: (id: String) -> Unit,
+    onWrite: (TestDraft) -> Unit,
+    onSessions: () -> Unit,
+    onBack: () -> Unit,
+) {
     val strings = model.strings
     val focus = LocalFocusManager.current
     Scaffold(
@@ -70,6 +99,8 @@ fun SettingsScreen(model: AppModel, research: ResearchModel, onSessions: () -> U
                         Choice(test.displayName(model.language), chosen = test.id == model.definition.id) { model.select(test.id) }
                     }
                 }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                OwnTests(model, research, library, onOwnTest, onWrite)
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
                 SwitchRow(strings.researchMode, research.isEnabled, "researchModeToggle") { research.isEnabled = it }
@@ -121,6 +152,110 @@ fun SettingsScreen(model: AppModel, research: ResearchModel, onSessions: () -> U
                 }
             }
         }
+    }
+}
+
+/** The tests of the researcher's own: each with its page, a new one to write, one to bring in from a file. */
+@Composable
+private fun OwnTests(
+    model: AppModel,
+    research: ResearchModel,
+    library: TestLibrary,
+    onOpen: (id: String) -> Unit,
+    onWrite: (TestDraft) -> Unit,
+) {
+    val strings = model.strings
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var menu by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
+    var outcome by remember { mutableStateOf<ImportOutcome?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { address ->
+        if (address == null) return@rememberLauncherForActivityResult
+        reading = true
+        // Seen through to the end also when the settings are left meanwhile,
+        // so that the app knows every test the library keeps.
+        scope.launch(NonCancellable) {
+            val done = withContext(Dispatchers.IO) {
+                ImportOutcome.of(library, strings) {
+                    PickedFile.of(context, address).size?.let { if (it > TestFile.MAX_FILE_BYTES) throw TestFile.tooLarge(it) }
+                    readPicked(context, address, TestFile.MAX_FILE_BYTES)
+                }
+            }
+            model.setImported(library.definitions)
+            when (done) {
+                is ImportOutcome.Imported -> model.select(done.test.id)
+                is ImportOutcome.Study -> model.select(done.test.id)
+                is ImportOutcome.Rejected -> Unit
+            }
+            outcome = done
+            reading = false
+        }
+    }
+
+    SectionTitle(strings.yourTests)
+    for (test in library.imported) {
+        LinkRow(test.definition.displayName(model.language), "importedTest", test.definition.version) { onOpen(test.id) }
+    }
+    Box {
+        ActionRow(strings.newTest, "newTest", Icons.Filled.Add) { menu = true }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, offset = DpOffset(24.dp, 0.dp)) {
+            fun write(draft: TestDraft) {
+                menu = false
+                onWrite(draft)
+            }
+            // A blank test starts in the language the app is showing.
+            val language = if (model.language == "it") "it" else "en"
+            DropdownMenuItem(
+                text = { Text(strings.standardTest) },
+                onClick = { write(TestDraft.blank(TestDraft.Kind.STANDARD, language, library.takenIds)) },
+            )
+            DropdownMenuItem(
+                text = { Text(strings.singleTargetTest) },
+                onClick = { write(TestDraft.blank(TestDraft.Kind.SINGLE_TARGET, language, library.takenIds)) },
+            )
+            HorizontalDivider()
+            Text(
+                strings.copies, Modifier.padding(horizontal = 12.dp, vertical = 8.dp).semantics { heading() },
+                color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall,
+            )
+            for (test in model.tests) {
+                DropdownMenuItem(
+                    text = { Text(Strings.fill(strings.copyOf, "name" to test.displayName(model.language))) },
+                    onClick = { write(TestDraft.copyOf(test, strings.copySuffix, library.takenIds)) },
+                )
+            }
+        }
+    }
+    // Some apps do not know a JSON file for what it is: the contents say it, once it is read.
+    ActionRow(strings.importTest, "importTest", Icons.Filled.Add, enabled = !reading) {
+        picker.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
+    }
+    if (reading) BusyRow(strings.importing)
+    Footer(strings.yourTestsFooter)
+
+    when (val done = outcome) {
+        null -> Unit
+        is ImportOutcome.Imported -> Notice(
+            strings.imported,
+            Strings.fill(strings.importedMessage, "name" to done.test.definition.displayName(model.language)), strings, "importNotice",
+        ) { outcome = null }
+        is ImportOutcome.Rejected -> Notice(strings.rejected, summary(done.reasons, strings), strings, "importNotice") { outcome = null }
+        is ImportOutcome.Study -> AlertDialog(
+            onDismissRequest = { outcome = null },
+            title = { Text(strings.studyQuestion) },
+            text = { Text(summary(done.settings, done.test.definition, model.language, strings), Modifier.testTag("importNotice")) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        research.apply(done.settings)
+                        outcome = null
+                    },
+                    modifier = Modifier.testTag("applyStudy"),
+                ) { Text(strings.apply) }
+            },
+            dismissButton = { TextButton(onClick = { outcome = null }) { Text(strings.notNow) } },
+        )
     }
 }
 

@@ -1,8 +1,6 @@
 package com.zsimolabs.iat.app
 
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,10 +38,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import com.zsimolabs.iat.core.SessionRecord
 import com.zsimolabs.iat.core.SessionSelection
-import java.io.File
 import java.io.IOException
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -63,19 +59,12 @@ private fun started(record: SessionRecord, time: FormatStyle): String =
 
 /**
  * Hands the saved sessions [selection] holds to the system's share sheet as
- * one zip. The app sends nothing itself: the researcher chooses where the
- * file goes. Says whether there was something to share.
+ * one zip. Says whether there was something to share.
  */
 @Throws(IOException::class)
 fun share(context: Context, research: ResearchModel, selection: SessionSelection): Boolean {
-    val file = research.export(File(context.cacheDir, "exports"), Device.app, selection) ?: return false
-    val address = FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID + ".files", file)
-    val send = Intent(Intent.ACTION_SEND)
-        .setType("application/zip")
-        .putExtra(Intent.EXTRA_STREAM, address)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    send.clipData = ClipData.newRawUri(file.name, address)
-    context.startActivity(Intent.createChooser(send, null))
+    val file = research.export(shareFolder(context), Device.app, selection) ?: return false
+    share(context, file, "application/zip")
     return true
 }
 
@@ -272,8 +261,9 @@ fun SessionScreen(record: SessionRecord, model: AppModel, research: ResearchMode
 /** The pairing the first combined blocks showed, in the words of the test. */
 private fun firstPairing(record: SessionRecord, model: AppModel): String {
     val block = record.blocks.firstOrNull { it.isScored }
+    if (block == null) return if (record.referencePairingFirst) "reference" else "reversed"
+    // A test that was removed since: its categories by the ids the session holds.
     val definition = model.tests.firstOrNull { it.id == record.test.id }
-    if (block == null || definition == null) return if (record.referencePairingFirst) "reference" else "reversed"
     val side = if (record.test.reference.target in block.left) block.left else block.right
-    return side.joinToString(" + ") { definition.category(it)?.label?.get(record.test.language) ?: it }
+    return side.joinToString(" + ") { definition?.category(it)?.label?.get(record.test.language) ?: it }
 }

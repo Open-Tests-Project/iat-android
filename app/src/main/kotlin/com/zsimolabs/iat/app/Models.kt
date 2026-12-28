@@ -11,6 +11,7 @@ import com.zsimolabs.iat.core.SessionExport
 import com.zsimolabs.iat.core.SessionRecord
 import com.zsimolabs.iat.core.SessionSelection
 import com.zsimolabs.iat.core.SplitHalfReliability
+import com.zsimolabs.iat.core.StudySettings
 import com.zsimolabs.iat.core.TestDefinition
 import com.zsimolabs.iat.core.trimmed
 import java.io.File
@@ -25,17 +26,32 @@ import java.util.UUID
 class AppModel(
     private val preferences: SharedPreferences,
     private val preferredLanguages: List<String>,
-    builtIn: List<TestDefinition> = bundledTests(),
+    imported: List<TestDefinition> = emptyList(),
+    private val builtIn: List<TestDefinition> = bundledTests(),
 ) {
-    /** Every test the app can give, in the order of the picker: the default one first. */
-    val tests: List<TestDefinition> = builtIn
-
-    var definition: TestDefinition by mutableStateOf(
-        tests.firstOrNull { it.id == preferences.getString(SELECTED_TEST, null) }
-            ?: tests.firstOrNull { it.id == DEFAULT_TEST }
-            ?: tests.first(),
-    )
+    /**
+     * Every test the app can give, in the order of the picker: the ones that
+     * come with it, the default one first, then the researcher's own.
+     */
+    var tests: List<TestDefinition> by mutableStateOf(builtIn + imported)
         private set
+
+    var definition: TestDefinition by mutableStateOf(chosen(preferences.getString(SELECTED_TEST, null)))
+        private set
+
+    /** The test with this id, or the default one. */
+    private fun chosen(id: String?): TestDefinition =
+        tests.firstOrNull { it.id == id } ?: tests.firstOrNull { it.id == DEFAULT_TEST } ?: tests.first()
+
+    /**
+     * Replaces the researcher's own tests. The selected test stays selected,
+     * with its new contents when it was imported again; when it was removed,
+     * the app goes back to the default one.
+     */
+    fun setImported(imported: List<TestDefinition>) {
+        tests = builtIn + imported
+        select(chosen(definition.id).id)
+    }
 
     /** A language of the selected test, such as "en" or "it". */
     val language: String get() = definition.language(preferredLanguages)
@@ -120,19 +136,31 @@ class ResearchModel(private val preferences: SharedPreferences, directory: File)
     /** The time point the next session is saved with, when there is one. */
     val currentTimePoint: String? get() = timePoint.trimmed().takeIf { isEnabled && it.isNotEmpty() }
 
-    /** Saves a finished session. Does nothing outside research mode. Says whether it was written. */
+    /** Takes over the settings of a study file. What the file does not say stays as it is. */
+    fun apply(study: StudySettings) {
+        isEnabled = true
+        study.showScoreToParticipant?.let { showsScoreToParticipant = it }
+        study.pairingOrder?.let { chosenPairingOrder = it }
+    }
+
+    /**
+     * Saves a finished session, with the fingerprint of the file its test
+     * came from. Does nothing outside research mode. Says whether it was
+     * written.
+     */
     fun save(
         session: Session,
         participant: String,
         startedAt: Instant,
         finishedAt: Instant,
         environment: SessionRecord.Environment,
+        testFileSha256: String? = null,
     ): Boolean {
         if (!isEnabled) return false
         val record = SessionRecord.of(
             session = session, participant = participant.trimmed(),
             startedAt = startedAt, finishedAt = finishedAt, environment = environment,
-            timePoint = currentTimePoint,
+            testFileSha256 = testFileSha256, timePoint = currentTimePoint,
         )
         return try {
             archive.save(record)
@@ -187,9 +215,7 @@ class ResearchModel(private val preferences: SharedPreferences, directory: File)
         now: ZonedDateTime = ZonedDateTime.now(),
     ): File? {
         val export = SessionExport.of(sessions, selection, app, now) ?: return null
-        folder.listFiles()?.forEach { it.delete() }
-        if (!folder.isDirectory && !folder.mkdirs()) throw IOException("no folder for the export")
-        return File(folder, export.name).also { it.writeBytes(export.zip) }
+        return writeToShare(folder, export.name, export.zip)
     }
 
     companion object {

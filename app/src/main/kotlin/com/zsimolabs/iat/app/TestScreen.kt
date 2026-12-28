@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,9 +52,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -80,6 +85,8 @@ import com.zsimolabs.iat.core.PairingOrder
 import com.zsimolabs.iat.core.SessionPlan
 import com.zsimolabs.iat.core.Side
 import com.zsimolabs.iat.core.TestDefinition
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.min
 
 /** What a session runs with, fixed when Start is pressed. */
@@ -88,6 +95,10 @@ class TestLaunch(
     val language: String,
     val pairingOrder: PairingOrder,
     val participant: String,
+    /** The fingerprint of the file the test was read from; nothing for a test that comes with the app. */
+    val fileSha256: String? = null,
+    /** A run to look at a test, from the editor: the score is shown and nothing is saved. */
+    val isTrialRun: Boolean = false,
 )
 
 /**
@@ -118,12 +129,22 @@ fun TestScreen(launch: TestLaunch, model: AppModel, research: ResearchModel, onC
             fontScale = fontScale,
         )
     }
+    // Every picture of the test is ready before its first block, so that no
+    // trial waits for one: until then the instructions cannot be left.
+    val pictureSide = tokens.picture * if (isTablet()) tokens.tabletScale else 1f
+    val pictures by produceState(if (launch.definition.hasPictures) null else emptyMap<String, ImageBitmap>(), launch) {
+        if (value == null) {
+            value = withContext(Dispatchers.Default) { PictureDecoder.images(launch.definition, pictureSide * density.density) }
+        }
+    }
     var confirmsStop by remember { mutableStateOf(false) }
     val finished = runner.finishedAt != null
 
     // Kept only in research mode; does nothing otherwise.
     LaunchedEffect(runner.finishedAt) {
-        runner.finishedAt?.let { research.save(runner.session, runner.participant, runner.startedAt, it, environment) }
+        runner.finishedAt?.takeUnless { launch.isTrialRun }?.let {
+            research.save(runner.session, runner.participant, runner.startedAt, it, environment, launch.fileSha256)
+        }
     }
 
     // While the test runs the screen stays on, at its highest refresh rate,
@@ -150,7 +171,7 @@ fun TestScreen(launch: TestLaunch, model: AppModel, research: ResearchModel, onC
 
     if (finished) {
         BackHandler(onBack = onClose)
-        ResultScreen(runner, showsScore = research.showsScore, strings = Strings.of(launch.language), onDone = onClose)
+        ResultScreen(runner, showsScore = launch.isTrialRun || research.showsScore, strings = Strings.of(launch.language), onDone = onClose)
         return
     }
 
@@ -186,11 +207,12 @@ fun TestScreen(launch: TestLaunch, model: AppModel, research: ResearchModel, onC
                             text = block.instructions,
                             continueTitle = runner.texts.continueText,
                             stopTitle = strings.stopTest,
+                            ready = pictures != null,
                             onContinue = runner::startBlock,
                             onStop = { confirmsStop = true },
                         )
                     } else {
-                        Trial(runner, block, trialScale, strings)
+                        Trial(runner, block, trialScale, strings, pictures.orEmpty(), pictureSide)
                     }
                 }
             }
@@ -294,7 +316,14 @@ private fun Labels(
 }
 
 @Composable
-private fun Instructions(text: String, continueTitle: String, stopTitle: String, onContinue: () -> Unit, onStop: () -> Unit) {
+private fun Instructions(
+    text: String,
+    continueTitle: String,
+    stopTitle: String,
+    ready: Boolean,
+    onContinue: () -> Unit,
+    onStop: () -> Unit,
+) {
     val paragraphs = remember(text) { text.split('\n').map { it.trim() }.filter { it.isNotEmpty() } }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(
@@ -305,7 +334,10 @@ private fun Instructions(text: String, continueTitle: String, stopTitle: String,
             // One text for each paragraph: a screen reader reads them one at a time.
             for (paragraph in paragraphs) Text(paragraph, style = MaterialTheme.typography.bodyLarge)
         }
-        Button(onClick = onContinue, modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("continueButton")) {
+        Button(
+            onClick = onContinue, enabled = ready,
+            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("continueButton"),
+        ) {
             Text(continueTitle, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 6.dp))
         }
         TextButton(onClick = onStop, modifier = Modifier.testTag("stopTest")) {
@@ -315,41 +347,61 @@ private fun Instructions(text: String, continueTitle: String, stopTitle: String,
 }
 
 @Composable
-private fun Trial(runner: TestRunner, block: SessionPlan.Block, scale: Float, strings: Strings) {
+private fun Trial(
+    runner: TestRunner,
+    block: SessionPlan.Block,
+    scale: Float,
+    strings: Strings,
+    pictures: Map<String, ImageBitmap>,
+    pictureSide: Float,
+) {
     val tokens = LocalTokens.current
     // Larger on a tablet, so the word takes about as much of the screen as on a phone.
     val larger = if (isTablet()) tokens.tabletScale else 1f
     val stimulusSize = tokens.stimulusText * scale * larger
     val errorSize = tokens.errorMark * scale * larger
     val trial = runner.trial
+    // A test with pictures keeps their room for its words too, so that nothing moves.
+    val room = if (pictures.isEmpty()) stimulusSize * 1.8f else pictureSide
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.weight(1f))
-        Box(Modifier.fillMaxWidth().height((stimulusSize * 1.8f).dp), contentAlignment = Alignment.Center) {
-            if (runner.isStimulusVisible && trial != null) {
-                // A new piece of the screen for every trial, so that its first
-                // drawing is the stimulus reaching the screen.
-                key(runner.phase) {
-                    FittedText(
-                        trial.stimulus, size = stimulusSize.sp, least = 0.5f,
-                        style = TextStyle(
-                            color = colour(tokens, trial.role, block.combinesRoles),
-                            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
-                        ),
-                        modifier = Modifier
+        Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Center, Alignment.CenterHorizontally) {
+            // The room gives way on a low screen; the cross and the answer areas do not.
+            Box(Modifier.weight(1f, fill = false).fillMaxWidth().height(room.dp), contentAlignment = Alignment.Center) {
+                if (runner.isStimulusVisible && trial != null) {
+                    // A new piece of the screen for every trial, so that its first
+                    // drawing is the stimulus reaching the screen.
+                    key(runner.phase) {
+                        val drawn = Modifier
                             .drawWithContent {
                                 drawContent()
                                 runner.stimulusDrawn()
                             }
                             .semantics { liveRegion = LiveRegionMode.Polite }
-                            .testTag("stimulus"),
-                    )
+                            .testTag("stimulus")
+                        val picture = pictures[trial.stimulus]
+                        if (picture != null) {
+                            // Whole, with its proportions, in a square of the same size for every picture.
+                            Image(
+                                picture, runner.session.definition.spokenText(trial.stimulus, runner.session.plan.language),
+                                drawn.size(pictureSide.dp), contentScale = ContentScale.Fit, filterQuality = FilterQuality.High,
+                            )
+                        } else {
+                            FittedText(
+                                trial.stimulus, size = stimulusSize.sp, least = 0.5f,
+                                style = TextStyle(
+                                    color = colour(tokens, trial.role, block.combinesRoles),
+                                    fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+                                ),
+                                modifier = drawn,
+                            )
+                        }
+                    }
                 }
             }
+            Box(Modifier.height((errorSize * 1.4f).dp), contentAlignment = Alignment.Center) {
+                if (runner.showsError) Cross(errorSize, strings.wrongSide)
+            }
         }
-        Box(Modifier.height((errorSize * 1.4f).dp), contentAlignment = Alignment.Center) {
-            if (runner.showsError) Cross(errorSize, strings.wrongSide)
-        }
-        Spacer(Modifier.weight(1f))
         Row(
             Modifier.fillMaxWidth().height(min(tokens.answerArea * scale, MAX_ANSWER_AREA).dp).systemGestureExclusion(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),

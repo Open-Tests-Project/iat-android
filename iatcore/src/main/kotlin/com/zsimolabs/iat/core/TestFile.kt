@@ -32,9 +32,17 @@ data class StudyFile(
     val settings: StudySettings
         get() = StudySettings(name, showScoreToParticipant, pairingOrder)
 
+    /** The study file: JSON with its fields in the order of the alphabet, as [TestDefinition.fileBytes]. */
+    fun fileBytes(): ByteArray = tidyFile(serializer(), this)
+
     companion object {
         const val FORMAT = "open-tests/iat-study"
         const val SUPPORTED_FORMAT_VERSION = 1
+
+        /** A test together with research settings, to set other devices up the same way. */
+        fun of(definition: TestDefinition, settings: StudySettings) = StudyFile(
+            FORMAT, SUPPORTED_FORMAT_VERSION, settings.name, settings.showScoreToParticipant, settings.pairingOrder, definition,
+        )
     }
 }
 
@@ -87,12 +95,7 @@ object TestFile {
         reservedIds: Set<String> = emptySet(),
         canShow: ((ByteArray) -> Boolean)? = null,
     ): ImportedTest {
-        if (bytes.size > MAX_FILE_BYTES) {
-            fail(
-                Problem.Code.TOO_LARGE,
-                "The file is too large (${bytes.size / 1024} KB). A test file may be up to ${MAX_FILE_BYTES / 1_048_576} MB.",
-            )
-        }
+        if (bytes.size > MAX_FILE_BYTES) throw tooLarge(bytes.size.toLong())
         val top = try {
             Json.parseToJsonElement(bytes.decodeToString(throwOnInvalidSequence = true))
         } catch (error: SerializationException) {
@@ -158,6 +161,16 @@ object TestFile {
         if (problems.isNotEmpty()) throw TestFileException(problems)
         return ImportedTest(definition, study, sha256(bytes))
     }
+
+    /** The refusal of a file of [size] bytes, for an app that knows the size before it reads the file. */
+    fun tooLarge(size: Long) = TestFileException(
+        listOf(
+            Problem(
+                Problem.Code.TOO_LARGE,
+                "The file is too large (${size / 1024} KB). A test file may be up to ${MAX_FILE_BYTES / 1_048_576} MB.",
+            ),
+        ),
+    )
 
     /** SHA-256 in lowercase hexadecimal. */
     fun sha256(bytes: ByteArray): String =

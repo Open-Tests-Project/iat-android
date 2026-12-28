@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The one folder a file can be shared from: the exports, in the app's cache. -->
+<!-- The one folder a file can be shared from, in the app's cache: an export or a test. -->
 <paths>
     <cache-path name="exports" path="exports/" />
 </paths>

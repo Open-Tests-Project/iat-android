@@ -10,7 +10,10 @@ beside a score from the other.
 **There is a core and, since 24 December 2026, a first app around it.**
 The app gives the three tests that come with it, has a research mode that
 saves every session on the device, and hands the saved sessions, all or a
-choice of them, over as one zip through Android's share sheet. Version 2.0.0
+choice of them, over as one zip through Android's share sheet. A researcher
+can also bring in a test from a file or write one in the app
+([Your own tests](#your-own-tests)); this is in the code since 28 December
+2026 and not yet in a version on Google Play. Version 2.0.0
 has been on [Google Play](https://play.google.com/store/apps/details?id=your.zsimolabs.iat)
 since 26 December 2026, after a trial on a real phone.
 
@@ -80,6 +83,10 @@ and the colours and sizes of the trial screen. The colours of the wallpaper
 | `Tokens.kt`, `Theme.kt` | Read the tokens file and turn it into Material's colours |
 | `Strings.kt` | The app's own texts in English and Italian, written by a script from the Markdown files in `texts/` ([below](#the-apps-texts)). A test's texts are in its file |
 | `Models.kt` | Which test is chosen; research mode, its settings, the saved sessions and their export |
+| `TestLibrary.kt` | The researcher's own tests on this device, and what there is to say after a file was picked |
+| `Files.kt` | Reads a file someone picked, and hands a file to the share sheet |
+| `Pictures.kt` | Decodes the pictures of a test, and makes a picked photo fit a test file |
+| `EditorSession.kt` | The test being written, held in one place for all the editor's pages, and what the editor calls its parts |
 | `TestRunner.kt`, `Device.kt` | Run a session on screen and take its times from the system |
 | `StartScreen.kt`, `InfoScreen.kt` | The first screen and the page about the test, which says what the chosen test measures and ends with where to report a problem and the app's version |
 | `ProjectLine.kt` | The line "Part of the Open Tests Project" with the project's small picture and a link to the project, at the end of the page about the test and nowhere else: the same words in the same place in every app of the project |
@@ -87,6 +94,8 @@ and the colours and sizes of the trial screen. The colours of the wallpaper
 | `ResultScreen.kt` | The score on its scale and what it suggests, or a thank-you |
 | `SettingsScreen.kt`, `SessionsScreen.kt` | The researcher's screens: settings, saved sessions, one session |
 | `ExportScreen.kt` | The export page: which tests, which time points, which days; then the share sheet |
+| `ImportedTestScreen.kt` | The page of one of the researcher's own tests: what it holds, and the way to change, share or remove it |
+| `EditorScreens.kt`, `EditorParts.kt` | The editor's pages, and the fields and rows they are made of |
 
 **How the times are taken.** Both are on the clock of `System.nanoTime()`,
 and every saved session says in words which of these its device used.
@@ -113,7 +122,7 @@ it cannot use the network. (The one permission in the built app's manifest
 is its own, `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: a library puts it
 there so that no other app can send it messages.) Saved sessions are in the part of its storage that Android
 leaves out of every backup, and nothing of the app goes to a backup or to
-another device. A zip is written to the app's cache and handed to the app
+another device. An export or a test to share is written to the app's cache and handed to the app
 the researcher picks, and only that file.
 
 **The end of the about page** is the same in every app of the project, in
@@ -164,9 +173,53 @@ many of the saved sessions the choices hold, and exports nothing when they
 hold none. Left untouched, it exports every session, and the zip's first
 file records an empty selection.
 
-**Not in this first version**, and on iOS: tests brought in from a file and
-the editor; tests with pictures (none of the three has any); answering with
-a hardware keyboard.
+**Not here**, and on iOS: answering with a hardware keyboard.
+
+### Your own tests
+
+In the settings, under "Your tests", a researcher brings in a test from a
+file or writes one. It then stands beside the three that come with the app,
+on the first screen too. It does the same as the iOS app, with the same
+words.
+
+- **Import a test…** takes a definition file or a study file (JSON) through
+  the system's file picker. The whole file is checked first: with a mistake
+  in it nothing changes, and the app lists everything that is wrong (these
+  sentences are in English only, as on iOS). A file with the id of a test
+  already brought in takes its place; the ids of the three tests that come
+  with the app cannot be used. A study file also carries research settings,
+  and the app asks before it applies them.
+- **New test…** opens the editor on a blank test, standard or single-target,
+  or on a copy of any test the app has. Name, categories, words, pictures,
+  texts and languages are written there. The page ends with what is still
+  to put right; saving is refused until nothing is, with the same list.
+  **Try it** runs the test with each category once in every block and saves
+  nothing. The blocks and the scoring are not changed here.
+- **The page of a test** shows what it holds and the fingerprint (SHA-256)
+  of its file, and from it the test is changed, shared as a test file or as
+  a study file with this device's research settings, or removed. Saved
+  sessions stay when a test is removed.
+
+A test is kept as the file it came from, byte for byte, in the part of the
+app's storage that Android leaves out of every backup. Every session saved
+with it holds the file's fingerprint, so that data can be traced to the
+exact file.
+
+**Pictures.** A picture the device cannot draw refuses the file. The
+pictures of a session are decoded before its first block, to no more than
+the size they are shown at, and put in the graphics memory: the first
+instructions cannot be left before they are ready, so no trial waits for
+one. Each is shown whole, with its proportions, in a square of one size; a
+test with pictures keeps that room for its words too, so that nothing
+moves. A picture picked in the editor is made to fit: upright, at most 720
+pixels on its longer side, in sRGB, and without the place, the device and
+the time a camera writes into a photo. A drawing stays a PNG and a photo
+becomes a JPEG. Pictures come from the system's photo picker or from files;
+neither needs a permission.
+
+A name in another script than the Latin one gets its identifier through the
+system's own rules for writing it in Latin letters, from Android 10; before,
+the identifier is `new-test` until someone types one.
 
 ## The page on Google Play
 
@@ -196,12 +249,20 @@ session through the runner with a clock moved by hand, where the onset is
 the frame that drew the word and a wrong answer does not end the trial;
 research mode's settings, the saved sessions, and the export as one zip;
 the export page's choices, with a session late in the evening in Rome that
-is on another day in UTC.
+is on another day in UTC; tests brought in from a file, refused and
+removed; the editor's sentences and what it saves; how a picture is made to
+fit.
 What a test on a computer cannot see was tried by hand on an emulator
 (Android 15): two whole sessions played through the screens by a script,
 the saved file read back, and two zips the app shared, one of every session
 and one of the days picked in the calendar, held to the shared repository's
 `scripts/check_zip.py`. The screens were looked at in English and Italian.
+On 28 December 2026, in the same way: a file with mistakes, a study file and
+a test with pictures brought in through the system's file picker; a session
+with pictures, whose saved file holds the fingerprint of the test's file; a
+test written in the editor with a photo in it, tried, saved, shared, changed
+and removed; the new pages in both languages, on a dark screen, at twice the
+text size, and a trial with the phone on its side.
 
 What the tests hold the core to:
 
@@ -312,28 +373,8 @@ Android's backup. The app has to be built that way.
   120 Hz, a screen reader and a tablet have not been tried.
 - **Tests that drive the screens**, kept in the repository. The script
   that played the sessions on the emulator is not here.
-- **Tests brought in from a file, and the editor.** The core keeps the
-  imported files in the folder it is given; the app has no screen for
-  them yet.
 - **The words for each problem in Italian**: the sentences are in English
   only, as on iOS.
-- **The editor's screens.** The core has the editor's rules, and the 77
-  shared cases of `draft-cases.json` hold it to what the iOS editor does.
-- **Drawing a picture.** The core checks the bytes of a test's pictures
-  and gives a session their names; it cannot draw. The app has to pass its
-  decoder to `TestFile.read` and `ImportedTestStore.add` as `canShow`, so
-  that a picture the device cannot draw refuses the file
-  (`unreadablePicture`); decode a session's pictures before its first
-  block, never during a trial, to no more than the size they are shown at;
-  and show each one whole, with its proportions, in a frame of one size.
-  The editor's core takes a picture's file as it is, if it begins as a PNG
-  or a JPEG and is within the limits; an app that lets a researcher pick a
-  photo has to make it fit first: turn it upright, make it smaller, write
-  it without what the camera added.
-- **A test's name in another script than the Latin one.** The iOS app turns
-  it into Latin letters, with the system's rules, to make the id. Plain
-  Kotlin has no such rules, so here such a name gives `new-test`; an app on
-  Android can use the system's transliteration before it sets the id.
 - **The same plan from the same seed on both platforms.** A seed gives the
   same plan again here, but not the plan the iOS app builds from it.
 
