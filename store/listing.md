@@ -24,6 +24,7 @@ A test takes about five minutes. Words appear one at a time and are sorted with 
 
 FOR RESEARCHERS AND TEACHERS
 • Research mode saves every session on the device, with every trial and its response time.
+• Write your own test in the app, with words or pictures, with two targets or a single one, in several languages. Or import a test from a file, and share yours the same way.
 • The participant can be shown a thank-you screen instead of the score.
 • The first pairing can be fixed or random, and a time point (for example "before" and "after") can be saved with each session.
 • Saved sessions are exported as one zip file: tables in CSV and the sessions in JSON, with a codebook. You choose which tests, time points and days to export, and where the file goes.
@@ -38,11 +39,13 @@ This version was written again from the start. Its score follows the improved sc
 
 The app is free and open source (MIT licence), part of the Open Tests Project: github.com/Open-Tests-Project/iat-android
 
-**Release notes, 2.0.1:**
+**Release notes, 2.1.0:**
 
-The app is much smaller to download. It works as before, and your saved sessions stay on the device.
-The instructions and the other texts were reviewed, and the page about the test now describes the test you chose.
-The files inside an export now carry the minute of the export, without seconds. The data are the same.
+You can now use tests of your own:
+• write a test in the app, with words or pictures, or start from a copy of one you have
+• try it before you save it
+• import a test from a file, and share yours with other devices
+You find all this in the settings, under "Your tests". The three tests of the app and your saved sessions do not change.
 
 ## Italiano (it-IT)
 
@@ -63,6 +66,7 @@ Un test dura circa cinque minuti. Le parole compaiono una alla volta e si assegn
 
 PER CHI FA RICERCA E PER CHI INSEGNA
 • La modalità ricerca salva ogni sessione sul dispositivo, con ogni prova e il suo tempo di risposta.
+• Puoi scrivere un tuo test nell'app, con parole o immagini, con due target o uno solo, in più lingue. Oppure puoi importare un test da un file, e condividere i tuoi allo stesso modo.
 • Al partecipante si può mostrare una schermata di ringraziamento al posto del punteggio.
 • Il primo abbinamento può essere fisso o casuale, e con ogni sessione si può salvare un momento di rilevazione (per esempio "prima" e "dopo").
 • Le sessioni salvate si esportano in un unico file zip: tabelle in CSV e sessioni in JSON, con un codebook. Si sceglie quali test, momenti di rilevazione e giorni esportare, e dove mandare il file.
@@ -77,11 +81,13 @@ Questa versione è stata riscritta da capo. Il punteggio segue l'algoritmo di ca
 
 L'app è gratuita e open source (licenza MIT) e fa parte dell'Open Tests Project: github.com/Open-Tests-Project/iat-android
 
-**Note di rilascio, 2.0.1:**
+**Note di rilascio, 2.1.0:**
 
-L'app è molto più leggera da scaricare. Funziona come prima e le sessioni salvate restano sul dispositivo.
-Le istruzioni e gli altri testi sono stati rivisti, e la pagina di informazioni ora descrive il test scelto.
-I file dentro un'esportazione riportano ora il minuto dell'esportazione, senza i secondi. I dati sono gli stessi.
+Ora puoi usare test tuoi:
+• scrivi un test nell'app, con parole o immagini, o parti da una copia di uno che hai già
+• provalo prima di salvarlo
+• importa un test da un file e condividi i tuoi con altri dispositivi
+Trovi tutto nelle impostazioni, sotto "I tuoi test". I tre test dell'app e le sessioni salvate non cambiano.
 
 ## Pictures
 
