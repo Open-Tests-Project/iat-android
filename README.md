@@ -1,5 +1,7 @@
 # IAT for Android
 
+[![Tests](https://github.com/Open-Tests-Project/iat-android/actions/workflows/tests.yml/badge.svg)](https://github.com/Open-Tests-Project/iat-android/actions/workflows/tests.yml)
+
 The Implicit Association Test for Android, written again in Kotlin. It is the
 Android side of the [iOS app](https://github.com/Open-Tests-Project/iat-ios)
 and is held to the same shared files, so that a score from one can be set
