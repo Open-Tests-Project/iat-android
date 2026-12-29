@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zsimolabs.iat.core.PairingOrder
+import com.zsimolabs.iat.core.measurementVersion
 import com.zsimolabs.iat.core.Session
 import com.zsimolabs.iat.core.SessionArchive
 import com.zsimolabs.iat.core.SessionExport
@@ -145,8 +146,8 @@ class ResearchModel(private val preferences: SharedPreferences, directory: File)
 
     /**
      * Saves a finished session, with the fingerprint of the file its test
-     * came from. Does nothing outside research mode. Says whether it was
-     * written.
+     * came from and the app's measurement version. Does nothing outside
+     * research mode. Says whether it was written.
      */
     fun save(
         session: Session,
@@ -159,7 +160,9 @@ class ResearchModel(private val preferences: SharedPreferences, directory: File)
         if (!isEnabled) return false
         val record = SessionRecord.of(
             session = session, participant = participant.trimmed(),
-            startedAt = startedAt, finishedAt = finishedAt, environment = environment,
+            startedAt = startedAt, finishedAt = finishedAt,
+            // Every session this app saves says which measurement version measured it.
+            environment = environment.copy(measurementVersion = measurementVersion),
             testFileSha256 = testFileSha256, timePoint = currentTimePoint,
         )
         return try {

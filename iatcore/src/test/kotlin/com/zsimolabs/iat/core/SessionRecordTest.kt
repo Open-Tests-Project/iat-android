@@ -66,6 +66,31 @@ class SessionRecordTest {
     }
 
     @Test
+    fun theMeasurementVersionIsSavedWhenTheAppGivesIt() {
+        val session = finished()
+        // A record from before the apps saved the number: it is not written, and reads back without it.
+        val before = record(session)
+        assertTrue("measurementVersion" !in before.toJson())
+        assertNull(SessionRecord.load(before.toJson()).environment.measurementVersion)
+
+        val saved = SessionRecord.of(
+            session, "P-01", start, start.plusMillis(265_650), environment.copy(measurementVersion = measurementVersion),
+        )
+        assertTrue("\"appBuild\": \"1\",\n        \"measurementVersion\": 1," in saved.toJson(), saved.toJson().takeLast(900))
+        assertEquals(1, SessionRecord.load(saved.toJson()).environment.measurementVersion)
+
+        val columns = SessionRecord.sessionColumns()
+        assertEquals(listOf("d_even", "measurement_version", "d_pair_1", "d_pair_2"), columns.takeLast(4))
+        assertEquals("", csvRows(SessionRecord.sessionsCsv(listOf(before)))[1][columns.indexOf("measurement_version")])
+        assertEquals("1", csvRows(SessionRecord.sessionsCsv(listOf(saved)))[1][columns.indexOf("measurement_version")])
+        val row = csvRows(SessionRecord.sessionsCsv(listOf(saved.copy(environment = saved.environment.copy(measurementVersion = 12)))))[1]
+        assertEquals("12", row[columns.indexOf("measurement_version")])
+        val entry = SessionRecord.codebook().single { it.column == "measurement_version" }
+        assertEquals(SessionRecord.CodebookEntry.File.SESSIONS, entry.file)
+        assertEquals(SessionRecord.CodebookEntry.Kind.INTEGER, entry.kind)
+    }
+
+    @Test
     fun timesAndIdsAreReadInTheFormsOtherAppsMayWrite() {
         val text = record(finished()).toJson()
             .replace("2027-01-15T08:00:00.000Z", "2027-01-15T08:00:00Z")

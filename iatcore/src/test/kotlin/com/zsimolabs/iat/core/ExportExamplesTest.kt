@@ -79,6 +79,9 @@ class ExportExamplesTest {
         assertTrue(!second.referencePairingFirst && second.score!!.isValid)
         assertNull(second.test.fileSha256)
         assertEquals("Android", second.environment.system)
+        // The number is one app's: the examples have a 1 from Android and a 2 from an iPad, and three without.
+        assertEquals(1, second.environment.measurementVersion)
+        assertEquals(listOf(null, 1, null, 2, null), records.values.map { it.environment.measurementVersion })
         assertEquals(239_650, second.finishedAt.toEpochMilli() - second.startedAt.toEpochMilli())
 
         val tooFast = records.getValue("")
@@ -135,7 +138,7 @@ private val iPhone = SessionRecord.Environment(
 )
 
 private val iPadWithKeyboard = SessionRecord.Environment(
-    app = "com.zsimolabs.iat", appVersion = "2.1", appBuild = "15",
+    app = "com.zsimolabs.iat", appVersion = "2.1", appBuild = "15", measurementVersion = 2,
     deviceModel = "iPad16,3", system = "iPadOS", systemVersion = "26.2", displayHz = 120.0,
     onsetClock = "CADisplayLink.targetTimestamp of the first frame after the stimulus was set (resolution: one display frame)",
     responseClock = "UIPress.timestamp at key-down of the E or I key of a hardware keyboard (same time base as the onset; the keyboard's own delay is not measured)",
@@ -150,6 +153,8 @@ private val iPadWithKeyboard = SessionRecord.Environment(
 private fun android(displayHz: Double?, sizes: Boolean = false) = SessionRecord.Environment(
     windowWidth = if (sizes) 1080 / 2.625 else null, windowHeight = if (sizes) 2424 / 2.625 else null,
     textScale = if (sizes) 1.15 else null,
+    // The session that says the size of its window was saved by an app that also had the number.
+    measurementVersion = if (sizes) 1 else null,
     app = "your.zsimolabs.iat", appVersion = "2.0", appBuild = "7",
     deviceModel = "Pixel 9", system = "Android", systemVersion = "16", displayHz = displayHz,
     onsetClock = "Choreographer frame time of the first frame after the stimulus was set (resolution: one display frame)",

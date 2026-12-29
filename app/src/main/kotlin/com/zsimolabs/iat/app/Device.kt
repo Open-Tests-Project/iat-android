@@ -113,7 +113,8 @@ object Device {
 
     /**
      * What a saved session says about the device and about how its times
-     * were measured.
+     * were measured. The app's measurement version is added where the
+     * session is saved ([ResearchModel.save]).
      *
      * @param windowDp the size of the app's window when the session started, in dp.
      * @param fontScale the system's text size setting when the session started.

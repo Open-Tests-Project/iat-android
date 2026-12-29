@@ -54,7 +54,7 @@ class DefinitionCasesTest {
     fun theCasesAreTheVersionThisCoreKnows() {
         assertEquals("open-tests/iat-definition-cases", file.getValue("format").jsonPrimitive.content)
         assertEquals(1, file.getValue("formatVersion").jsonPrimitive.content.toInt())
-        assertEquals(152, cases.size)
+        assertEquals(153, cases.size)
         // The codes the shared file describes are the ones this core can give.
         val described = file.getValue("codes").jsonObject.keys
         assertEquals(described, Problem.Code.entries.map { it.id }.toSet())

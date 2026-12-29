@@ -1,0 +1,70 @@
+{
+  "format": "open-tests/measurement",
+  "formatVersion": 1,
+  "version": 1,
+  "constant": {
+    "file": "iatcore/src/main/kotlin/com/zsimolabs/iat/core/Measurement.kt",
+    "pattern": "const val measurementVersion = ([0-9]+)"
+  },
+  "measures": [
+    "iatcore/src/main/kotlin/com/zsimolabs/iat/core/Measurement.kt",
+    "iatcore/src/main/kotlin/com/zsimolabs/iat/core/Session.kt",
+    "iatcore/src/main/kotlin/com/zsimolabs/iat/core/SessionPlan.kt",
+    "app/src/main/kotlin/com/zsimolabs/iat/app/TestRunner.kt",
+    "app/src/main/kotlin/com/zsimolabs/iat/app/Device.kt",
+    "app/src/main/kotlin/com/zsimolabs/iat/app/TestScreen.kt",
+    "app/src/main/kotlin/com/zsimolabs/iat/app/Pictures.kt",
+    "app/src/main/kotlin/com/zsimolabs/iat/app/Tokens.kt",
+    "app/src/main/kotlin/com/zsimolabs/iat/app/Theme.kt",
+    "app/src/main/assets/design/open-tests.tokens.json"
+  ],
+  "files": [
+    {
+      "path": "app/src/main/assets/design/open-tests.tokens.json",
+      "sha256": "06daf3f7adbf1e28041129b59e2aac13c2d9ca869741ddf769585f12585eaa78"
+    },
+    {
+      "path": "app/src/main/kotlin/com/zsimolabs/iat/app/Device.kt",
+      "sha256": "6700384acffaa808a2d73805077df20ca9ac2beaedd299359e121975ee1e7899"
+    },
+    {
+      "path": "app/src/main/kotlin/com/zsimolabs/iat/app/Pictures.kt",
+      "sha256": "692cc18995af35ab6adea597a56d507a8f7194cd580b422decde380f5eee2fd4"
+    },
+    {
+      "path": "app/src/main/kotlin/com/zsimolabs/iat/app/TestRunner.kt",
+      "sha256": "e3b8e4bfa41e8080e8752fa88fd7cafa07c55f07f051d05033aa3b467f1cadd0"
+    },
+    {
+      "path": "app/src/main/kotlin/com/zsimolabs/iat/app/TestScreen.kt",
+      "sha256": "b5a2cb8aa64ebc2cacb43086d31a2eeb20d80802f2ac41689dc8378ff9e47f24"
+    },
+    {
+      "path": "app/src/main/kotlin/com/zsimolabs/iat/app/Theme.kt",
+      "sha256": "ad2bec79154f444ad1e54c7ab8abc364d039bdaf1400a5ed1751bbe9c6a7e00a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/zsimolabs/iat/app/Tokens.kt",
+      "sha256": "1a6f3c90887e6fd20b75fb1a1be90bddf953d58adad5d69ca5f065b71d2eedc0"
+    },
+    {
+      "path": "iatcore/src/main/kotlin/com/zsimolabs/iat/core/Measurement.kt",
+      "sha256": "9a1b3537938fc78f36978f7bfc845df9fe2fb49755eee49bb1f7fea413d6a6b7"
+    },
+    {
+      "path": "iatcore/src/main/kotlin/com/zsimolabs/iat/core/Session.kt",
+      "sha256": "62745eec6e3343d6c392e4c4272755f58a4fedcc8116e6661168a639d03c423e"
+    },
+    {
+      "path": "iatcore/src/main/kotlin/com/zsimolabs/iat/core/SessionPlan.kt",
+      "sha256": "885206d055673352b5e08f6630fc9dd1e9591f204d5afa0f282d3e05eaadf2f3"
+    }
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-29",
+      "what": "The first number: the app as it is in version 2.1.0."
+    }
+  ]
+}

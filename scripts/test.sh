@@ -1,10 +1,13 @@
 #!/bin/sh
-# Checks the shared files, runs the tests of the core and of the app, and
-# builds the app.
+# Checks the shared files and the measuring files, runs the tests of the core
+# and of the app, and builds the app.
 set -e
 cd "$(dirname "$0")/.."
 # The files taken from the shared repository are the ones shared.json records.
 python3 scripts/shared_files.py check
+# The files that measure are the ones measurement.json records, and the
+# code's measurement version is the recorded one.
+python3 scripts/measurement.py check
 # The app's file of texts is the one the Markdown files give.
 python3 scripts/texts.py app --check
 # Gradle needs a Java. When none is set up, use the one inside Android Studio.

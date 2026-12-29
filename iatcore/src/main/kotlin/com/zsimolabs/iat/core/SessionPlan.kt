@@ -2,6 +2,8 @@ package com.zsimolabs.iat.core
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.security.MessageDigest
+import java.text.Normalizer
 import kotlin.random.Random
 
 @Serializable
@@ -49,6 +51,46 @@ enum class PairingOrder {
 
     /** The first combined blocks pair the reference target with the other attribute. */
     @SerialName("referenceLast") REFERENCE_LAST,
+
+    /**
+     * Worked out from the participant code, the same for a participant
+     * every time: see [forParticipant].
+     */
+    @SerialName("byParticipant") BY_PARTICIPANT;
+
+    /** This order for one participant: [BY_PARTICIPANT] becomes the order their code gives. */
+    fun resolved(participant: String): PairingOrder = if (this == BY_PARTICIPANT) forParticipant(participant) else this
+
+    companion object {
+        /**
+         * The order a participant code gives, so that nobody has to remember
+         * whose turn it is and a participant tested twice has the same order
+         * both times.
+         *
+         * The code is taken as a session saves it, without the spaces around
+         * it, in Unicode's normalization form C; small and capital letters
+         * are different. A code that ends in one of the digits 0 to 9 has the
+         * reference pairing first when that digit is odd, so that codes
+         * numbered one after the other take turns. Any other code is decided
+         * by the SHA-256 of its UTF-8 bytes: the reference pairing is first
+         * when the first byte is even. With an empty code there is nothing
+         * to go by, and the answer is [RANDOM].
+         *
+         * The rule is the shared one (`SPEC.md`, "Sides and pairing order"),
+         * and gives the same order on every device.
+         */
+        fun forParticipant(participant: String): PairingOrder {
+            val code = Normalizer.normalize(participant.trimmed(), Normalizer.Form.NFC)
+            if (code.isEmpty()) return RANDOM
+            val last = code.last()
+            val first = if (last in '0'..'9') {
+                (last - '0') % 2 == 1
+            } else {
+                MessageDigest.getInstance("SHA-256").digest(code.toByteArray(Charsets.UTF_8))[0].toInt() and 1 == 0
+            }
+            return if (first) REFERENCE_FIRST else REFERENCE_LAST
+        }
+    }
 }
 
 /**
@@ -127,6 +169,8 @@ data class SessionPlan(
          * [pairingOrder] fixes which pairing comes first. It is ignored when
          * [sides] are given. Left and right stay random where the definition
          * allows it: the order is met by swapping the two attributes if needed.
+         * [PairingOrder.BY_PARTICIPANT] takes the order from [participant],
+         * the code as it was typed.
          *
          * A [random] made from a seed gives the same plan again on the same
          * version of Kotlin. It does not give the plan the iOS app builds
@@ -138,7 +182,9 @@ data class SessionPlan(
             sides: SideAssignment? = null,
             pairingOrder: PairingOrder = PairingOrder.RANDOM,
             random: Random = Random.Default,
+            participant: String = "",
         ): SessionPlan {
+            val order = pairingOrder.resolved(participant)
             val chosenLanguage = language?.takeIf { it in definition.texts } ?: definition.defaultLanguage
             val texts = definition.texts.getValue(chosenLanguage)
 
@@ -154,8 +200,8 @@ data class SessionPlan(
                 TestDefinition.Counterbalancing.FIXED -> Unit
             }
             var chosenSides = sides ?: SideAssignment(targets, attributes)
-            if (sides == null && pairingOrder != PairingOrder.RANDOM &&
-                pairsReferenceFirst(definition, chosenSides) != (pairingOrder == PairingOrder.REFERENCE_FIRST)
+            if (sides == null && order != PairingOrder.RANDOM &&
+                pairsReferenceFirst(definition, chosenSides) != (order == PairingOrder.REFERENCE_FIRST)
             ) {
                 // Either swap reverses the pairing; this one keeps what the definition holds still.
                 chosenSides = if (definition.counterbalancing == TestDefinition.Counterbalancing.RANDOM_PAIRING_ORDER) {

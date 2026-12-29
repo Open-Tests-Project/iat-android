@@ -125,6 +125,22 @@ class TestRunnerTest {
     }
 
     @Test
+    fun `a session started by participant code has the order the code gives`() {
+        fun first(code: String, definition: TestDefinition = TestDefinition.bundled("gender-career")) = TestRunner(
+            definition, "en", PairingOrder.BY_PARTICIPANT, code, frames, scheduler,
+            now = { Instant.ofEpochMilli(clock / 1_000_000) }, nanoTime = { clock },
+        ).let { it.session.plan.pairsReferenceFirst(definition) }
+        // The code as it was typed, spaces and all; several times, since the sides are drawn.
+        repeat(20) {
+            assertTrue(first(" P01 "), "an odd last digit: the reference pairing first")
+            assertFalse(first("P02"), "an even one: last")
+            assertTrue(first("bruno"), "no digit at the end: the hash decides")
+            assertFalse(first("anna"))
+            assertTrue(first("P01", TestDefinition.bundled("flowers-insects")), "the same in every test")
+        }
+    }
+
+    @Test
     fun `stopping calls off the stimulus that was waiting`() {
         val runner = runner()
         runner.startBlock()

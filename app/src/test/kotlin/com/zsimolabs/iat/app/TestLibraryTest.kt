@@ -71,6 +71,15 @@ class TestLibraryTest {
         research.apply(done.settings)
         assertEquals(false, research.showsScoreToParticipant)
         assertEquals(PairingOrder.REFERENCE_FIRST, research.chosenPairingOrder)
+
+        // A study may leave the order to the participant code.
+        val byCode = StudySettings(pairingOrder = PairingOrder.BY_PARTICIPANT)
+        assertEquals(
+            "Research mode: Yes\nFirst pairing: From the participant code",
+            summary(byCode, done.test.definition, "en", strings),
+        )
+        research.apply(byCode)
+        assertEquals(PairingOrder.BY_PARTICIPANT, research.chosenPairingOrder)
     }
 
     @Test
@@ -80,6 +89,10 @@ class TestLibraryTest {
         val read = TestFile.read(file)
         assertEquals(settings, read.study)
         assertEquals(TestFile.read(example("coffee-tea")).definition, read.definition)
+
+        val byCode = StudyFile.of(read.definition, StudySettings(pairingOrder = PairingOrder.BY_PARTICIPANT)).fileBytes()
+        assertTrue("\"pairingOrder\": \"byParticipant\"" in byCode.decodeToString())
+        assertEquals(PairingOrder.BY_PARTICIPANT, TestFile.read(byCode).study?.pairingOrder)
     }
 
     @Test

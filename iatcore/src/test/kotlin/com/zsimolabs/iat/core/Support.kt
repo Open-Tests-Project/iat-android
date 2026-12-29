@@ -114,7 +114,8 @@ fun plan(
     language: String? = "en",
     sides: SideAssignment? = null,
     order: PairingOrder = PairingOrder.RANDOM,
-): SessionPlan = SessionPlan.create(definition, language, sides, order, Random(seed))
+    participant: String = "",
+): SessionPlan = SessionPlan.create(definition, language, sides, order, Random(seed), participant)
 
 /** Times in the tests are written in seconds, as people read them. */
 fun seconds(value: Double): Long = Math.round(value * 1_000_000_000)

@@ -33,7 +33,8 @@ computer, with no device and no emulator.
 | `TestDefinition.kt` | A test file (`open-tests/iat-definition`, versions 1 and 2), with two targets or one, with words or pictures to sort, and everything that can be wrong with it |
 | `TestFile.kt` | Reads a file a researcher wrote, a test or a study (`open-tests/iat-study`), and reports every problem at once |
 | `Problem.kt` | A problem: its code and values, the same on every platform, and a sentence in English |
-| `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials |
+| `SessionPlan.kt` | Decides everything a session will show: which side each category starts on, the blocks, the shuffled trials; and which pairing comes first, also when that is taken from the participant code |
+| `Measurement.kt` | The app's measurement version, the number every saved session carries ([below](#the-measurement-version)) |
 | `Session.kt` | Runs a session: takes the time each word appeared and each answer was given, records every trial |
 | `DScore.kt` | The D-score of Greenwald, Nosek & Banaji (2003) and its band |
 | `TestDraft.kt` | A test being written in an editor, from a blank test, a copy or a test that exists: the id follows the name, a category's id its label, the result texts the labels; pictures added from a file, removed, renamed and described; what is still to put right; the file to save |
@@ -163,6 +164,14 @@ exports. Each build writes `app/build/outputs/mapping/release/mapping.txt`,
 which turns the short names of a crash report back into the real ones: it is
 uploaded to Google Play with the build it belongs to.
 
+**The first pairing**, in research mode, is left to chance, fixed to one
+of the two, or taken from the participant code. With the last, a
+participant has the same order in every session, and codes that end in a
+number take turns (an odd last digit: the reference pairing first); a code
+that ends in anything else is decided by a hash of the code, the same on
+every device, and a session without a code is drawn. The rule is the shared
+one, and a study file can ask for it (`"pairingOrder": "byParticipant"`).
+
 **The export page** is the iOS app's, with the same words. A researcher
 switches off the tests and the time points that are not wanted (each is
 offered only when the saved sessions have more than one) and can keep to
@@ -274,8 +283,8 @@ What the tests hold the core to:
   an independent Python implementation. The iOS tests use the same file.
 - **The three bundled tests and the four shared examples** are read and
   found valid.
-- **The shared cases** (`definition-cases.json`): 152 test and study files,
-  116 to refuse and 36 to accept, 57 of them about pictures. For each one the core has to find exactly
+- **The shared cases** (`definition-cases.json`): 153 test and study files,
+  116 to refuse and 37 to accept, 57 of them about pictures. For each one the core has to find exactly
   the listed problems, by code and by place, and no other. The Swift core
   finds the same ones.
 - **The shared saved sessions** (`export/sessions.json`): five sessions and
@@ -286,7 +295,8 @@ What the tests hold the core to:
   One session was answered with a hardware keyboard, and one does not say
   what it was answered with, which the tables give as touch. Three say how
   large the app's window and the system's text were, one of them in dp
-  that are not whole.
+  that are not whole. Two say their app's measurement version, a 1 from
+  Android and a 2 from an iPad; for the other three the column is empty.
   The five sessions are made by a script in `ExportExamplesTest`, which has
   to give exactly the saved ones;
 
@@ -310,6 +320,14 @@ What the tests hold the core to:
   for 25, the values the case says into the tables. The first 51 cases
   were taken from the Swift core; the seven about the size of the window
   and of the text were written with this one.
+- **The shared pairing orders** (`pairing-order-cases.json`): participant
+  codes with the order each gives when the first pairing is taken from the
+  code, 22 today: codes that end in a digit, in a digit of another script,
+  in a digit with an accent after it, in a letter, with spaces around,
+  written with a letter and a separate accent, one that is an emoji, and
+  empty. The test reads every case the file has. A session started that way has the order of
+  its code, in a test that leaves the targets to chance and in one that
+  leaves the attributes.
 - **How a number is written in a table.** iOS rounds from the shortest
   decimal text of a number and half to the even digit (864.55 is `864.6`,
   498.85 is `498.8`); Java's `String.format` and C each round some of these
@@ -326,6 +344,33 @@ What the tests hold the core to:
   ```sh
   IAT_SCORING_CHECK=../iat-ios/validation/scoring-check scripts/test.sh
   ```
+
+## The measurement version
+
+Every session this app saves carries the app's measurement version
+(`environment.measurementVersion`, and the column `measurement_version` of
+the sessions table): a whole number that is raised only when a change
+touches what is measured, which the app's version does not say. It is this
+app's number, and says nothing about the same number on iOS. The shared
+repository's README has the rule.
+
+`measurement.json` records the number, the files of the app that measure,
+each with its SHA-256, and a log with one entry for each number. The files
+are the session and its plan in the core, the runner, the clocks and the
+trial screen in the app, the pictures, and the colours and sizes the trial
+screen is drawn with. The scoring is not among them (a session carries its
+rules and can be scored again), nor is the reading of a test file (a test
+has a version of its own), nor the Gradle files.
+
+```sh
+python3 scripts/measurement.py check                              # the measuring files are the recorded ones
+python3 scripts/measurement.py update                             # one changed, and what is measured did not
+python3 scripts/measurement.py update --raise "What changed."     # it did: the next number, in the code and in the log
+```
+
+`scripts/test.sh` runs the check, and fails when a measuring file is not
+the one recorded: whoever changed it then says which of the two it was. The
+script is a shared file.
 
 ## Shared files
 

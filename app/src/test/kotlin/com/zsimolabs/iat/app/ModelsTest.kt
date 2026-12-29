@@ -8,6 +8,7 @@ import com.zsimolabs.iat.core.SessionPlan
 import com.zsimolabs.iat.core.SessionRecord
 import com.zsimolabs.iat.core.SessionSelection
 import com.zsimolabs.iat.core.TestDefinition
+import com.zsimolabs.iat.core.measurementVersion
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
@@ -120,6 +121,10 @@ class ModelsTest {
         assertEquals("before", record.timePoint)
         assertEquals(180, record.trials.size)
         assertEquals(411.428571, record.environment.windowWidth)
+        // The environment the screen gave does not have the number: the session is saved with the app's.
+        assertNull(environment.measurementVersion)
+        assertEquals(measurementVersion, record.environment.measurementVersion)
+        assertTrue(measurementVersion >= 1)
 
         // Another start of the app finds the settings and the session.
         val again = ResearchModel(preferences, File(folder, "Sessions"))
@@ -130,6 +135,16 @@ class ModelsTest {
 
         again.delete(record.id)
         assertTrue(again.sessions.isEmpty())
+    }
+
+    @Test
+    fun `the order from the participant code is a choice like the others, and is remembered`() {
+        val preferences = Preferences()
+        val research = ResearchModel(preferences, File(folder, "Sessions"))
+        research.chosenPairingOrder = PairingOrder.BY_PARTICIPANT
+        assertEquals(PairingOrder.RANDOM, research.pairingOrder, "the researcher's order holds in research mode only")
+        research.isEnabled = true
+        assertEquals(PairingOrder.BY_PARTICIPANT, ResearchModel(preferences, File(folder, "Sessions")).pairingOrder)
     }
 
     @Test

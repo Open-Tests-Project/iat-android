@@ -64,6 +64,7 @@ import kotlinx.coroutines.withContext
 /** The label of a pairing order for a test, for example "Male + Career first". */
 fun pairingLabel(order: PairingOrder, definition: TestDefinition, language: String, strings: Strings): String {
     if (order == PairingOrder.RANDOM) return strings.random
+    if (order == PairingOrder.BY_PARTICIPANT) return strings.pairingByParticipant
     val reference = definition.reference
     val attribute = if (order == PairingOrder.REFERENCE_FIRST) {
         reference.attribute

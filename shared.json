@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "7140c333f75ec9eb424d1cc41e8d81c9906422ca",
+  "commit": "27837bf7628397ec47395e2f664f98dcc7674442",
   "files": [
     {
       "from": "iat/spec.md",
       "to": "iatcore/SPEC.md",
-      "sha256": "c366cafa663beef85d315782cdcec4299d485ff164bc22cd87d79a044c459368"
+      "sha256": "2d27e99eac98f29a3e06e856d4098aa737d6548598a1fb1b31ab193f633334e6"
     },
     {
       "from": "iat/definitions/flowers-insects.json",
@@ -30,7 +30,7 @@
     {
       "from": "iat/cases/definition-cases.json",
       "to": "iatcore/src/test/resources/definition-cases.json",
-      "sha256": "8e4a2623387428afefeece69463479f73f97527752a8f5a031526748ecc71e6d"
+      "sha256": "46f7abb4680e3c632c3a39ecd7cf7302cc949d059c390e18b070556bcaa6621b"
     },
     {
       "from": "iat/examples/coffee-tea.json",
@@ -60,7 +60,7 @@
     {
       "from": "iat/export/sessions.json",
       "to": "iatcore/src/test/resources/export/sessions.json",
-      "sha256": "ae14644f55a320d50017ba0b80175aae25e9ff26b26aa188b9ee87436778f69a"
+      "sha256": "35ffd54970facfdff324d366830fb223d09f27b5c6cb47886cc8525f18cd17bc"
     },
     {
       "from": "iat/export/trials.csv",
@@ -70,12 +70,12 @@
     {
       "from": "iat/export/sessions.csv",
       "to": "iatcore/src/test/resources/export/sessions.csv",
-      "sha256": "40830f170ef50b3e610af1ba1cf51a2c9481bb7e3ff894d5b20f11e32443c1f6"
+      "sha256": "9e86eb7dfde4f3d518c3a8e6221a41f3ff7a5ac8c1924ea236e1f01ef17e79ef"
     },
     {
       "from": "iat/export/codebook.csv",
       "to": "iatcore/src/test/resources/export/codebook.csv",
-      "sha256": "10c9d09f2f13357ef0b35fde7a1204bd6f2c9cc3acb8bb71bfb5b57dfa118f4b"
+      "sha256": "72e76454689f90fef4789bfda0afc28836e844f3d6357fc8210a3c10fa217301"
     },
     {
       "from": "iat/export/selection-cases.json",
@@ -105,7 +105,7 @@
     {
       "from": "design/open-tests.tokens.json",
       "to": "app/src/main/assets/design/open-tests.tokens.json",
-      "sha256": "586403e35e6695072cf05893034376cd9fee23ef3cfc5d5f1885b710c4b4b144"
+      "sha256": "06daf3f7adbf1e28041129b59e2aac13c2d9ca869741ddf769585f12585eaa78"
     },
     {
       "from": "scripts/texts.py",
@@ -120,7 +120,17 @@
     {
       "from": "iat/texts/app.md",
       "to": "texts/iat.md",
-      "sha256": "e2a84c5b4100d6f33513fbc294120b606625b587138ae6f146e65c5400a02a80"
+      "sha256": "9e08cf04f6fffc437d2c116fb8cc38491b4d255dde92e80db5a45af4683f446a"
+    },
+    {
+      "from": "iat/cases/pairing-order-cases.json",
+      "to": "iatcore/src/test/resources/pairing-order-cases.json",
+      "sha256": "c3ed25320189e66e0b8efb94d19a89d2bb630f794dcdc8f43513127831688edc"
+    },
+    {
+      "from": "scripts/measurement.py",
+      "to": "scripts/measurement.py",
+      "sha256": "dcefb09928e570f9876abe7b23b06dc85c336d3260419f56a388d5ca9532fea9"
     }
   ]
 }

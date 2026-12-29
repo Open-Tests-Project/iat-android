@@ -105,6 +105,13 @@ data class SessionRecord(
         val app: String,
         val appVersion: String,
         val appBuild: String,
+        /**
+         * The app's measurement version, a whole number from 1 that the app
+         * raises only when a change touches what is measured (see
+         * `Measurement.kt`). Missing in records written before the apps
+         * saved it.
+         */
+        val measurementVersion: Int? = null,
         /** The device's model, for example `Pixel 9` or `iPhone17,3`. */
         val deviceModel: String,
         val system: String,
@@ -355,6 +362,7 @@ data class SessionRecord(
             "window_width", "window_height", "text_scale",
             "test_file_sha256", "time_point", "response_input",
             "error_rate", "slow_trials", "mean_latency_ms", "d_odd", "d_even",
+            "measurement_version",
         ) + (1..maxOf(2, pairs)).map { "d_pair_$it" }
 
         private fun pairColumns(records: List<SessionRecord>): Int =
@@ -417,6 +425,7 @@ data class SessionRecord(
                     six(quality.errorRate), quality.slowTrials.toString(),
                     quality.meanLatencyMs?.let { fixed(it, 1) } ?: "",
                     six(quality.dOdd), six(quality.dEven),
+                    environment.measurementVersion?.toString() ?: "",
                 ) + (0 until pairs).map { six(quality.dPairs.getOrNull(it)) }
             }
             return csv(rows)
@@ -551,6 +560,7 @@ data class SessionRecord(
             "mean_latency_ms" to (CodebookEntry.Kind.NUMBER to "Mean latency, in milliseconds, of the trials the score is computed from."),
             "d_odd" to (CodebookEntry.Kind.NUMBER to "D from the odd-numbered trials of each scored block, in the reference direction. With d_even, for the split-half reliability of a sample. Empty when the session is not valid."),
             "d_even" to (CodebookEntry.Kind.NUMBER to "D from the even-numbered trials of each scored block, in the reference direction. Empty when the session is not valid."),
+            "measurement_version" to (CodebookEntry.Kind.INTEGER to "The app's measurement version: a whole number the app raises only when a change touches what is measured (the timing, what is shown and where, the procedure, how an answer is taken). Sessions of one app with one number were measured in the same way, whatever the app's version. Empty when the session does not say."),
         )
 
         /**

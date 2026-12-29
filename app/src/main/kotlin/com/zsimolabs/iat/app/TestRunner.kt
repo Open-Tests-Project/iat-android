@@ -46,7 +46,7 @@ class TestRunner(
     private val now: () -> Instant = Instant::now,
     private val nanoTime: () -> Long = System::nanoTime,
 ) {
-    val session = Session(definition, SessionPlan.create(definition, language, pairingOrder = pairingOrder))
+    val session = Session(definition, SessionPlan.create(definition, language, pairingOrder = pairingOrder, participant = participant))
     val startedAt: Instant = now()
 
     /** Where the session is; the screen follows it. */
