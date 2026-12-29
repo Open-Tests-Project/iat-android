@@ -8,6 +8,8 @@ python3 scripts/shared_files.py check
 # The files that measure are the ones measurement.json records, and the
 # code's measurement version is the recorded one.
 python3 scripts/measurement.py check
+# The release files name commits whose code has their versions.
+python3 scripts/release.py check
 # The app's file of texts is the one the Markdown files give.
 python3 scripts/texts.py app --check
 # Gradle needs a Java. When none is set up, use the one inside Android Studio.

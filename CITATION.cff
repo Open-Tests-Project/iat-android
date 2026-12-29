@@ -1,0 +1,79 @@
+cff-version: 1.2.0
+message: >-
+  If you use this app in research, please cite it with the version you used,
+  together with the paper of the method you used (see the references).
+type: software
+title: "Implicit Association Test (IAT) for Android"
+abstract: >-
+  A free and open-source app for Android that runs Implicit Association
+  Tests and computes the D-score with the improved scoring algorithm of
+  Greenwald, Nosek and Banaji (2003). A research mode saves every session on
+  the device with its trial-level data and exports the sessions as one zip
+  of CSV and JSON files with a codebook. Researchers can write their own
+  tests, with words or pictures. The app asks for no permission and sends no
+  data anywhere.
+authors:
+  - family-names: Sacchi
+    given-names: Simone
+  - name: "Open-Tests-Project contributors"
+version: "2.1.0"
+license: MIT
+repository-code: "https://github.com/Open-Tests-Project/iat-android"
+url: "https://github.com/Open-Tests-Project/iat-android"
+keywords:
+  - Implicit Association Test
+  - IAT
+  - D-score
+  - implicit attitudes
+  - reaction time
+  - psychology
+  - research software
+  - open source
+  - Android
+references:
+  - type: article
+    title: "Understanding and using the Implicit Association Test: I. An improved scoring algorithm"
+    authors:
+      - family-names: Greenwald
+        given-names: Anthony G.
+      - family-names: Nosek
+        given-names: Brian A.
+      - family-names: Banaji
+        given-names: Mahzarin R.
+    journal: "Journal of Personality and Social Psychology"
+    volume: 85
+    issue: 2
+    start: 197
+    end: 216
+    year: 2003
+    doi: 10.1037/0022-3514.85.2.197
+  - type: article
+    title: "Measuring individual differences in implicit cognition: The Implicit Association Test"
+    authors:
+      - family-names: Greenwald
+        given-names: Anthony G.
+      - family-names: McGhee
+        given-names: Debbie E.
+      - family-names: Schwartz
+        given-names: Jordan L. K.
+    journal: "Journal of Personality and Social Psychology"
+    volume: 74
+    issue: 6
+    start: 1464
+    end: 1480
+    year: 1998
+    doi: 10.1037/0022-3514.74.6.1464
+  - type: article
+    title: "A comparative investigation of seven indirect attitude measures"
+    authors:
+      - family-names: Bar-Anan
+        given-names: Yoav
+      - family-names: Nosek
+        given-names: Brian A.
+    journal: "Behavior Research Methods"
+    volume: 46
+    issue: 3
+    start: 668
+    end: 688
+    year: 2014
+    doi: 10.3758/s13428-013-0410-6

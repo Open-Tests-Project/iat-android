@@ -17,6 +17,10 @@ on Google Play. Version 2.0.0
 has been on [Google Play](https://play.google.com/store/apps/details?id=your.zsimolabs.iat)
 since 26 December 2026, after a trial on a real phone.
 
+What each version brings, and the commit it was built from, is on the
+[Releases](https://github.com/Open-Tests-Project/iat-android/releases) page, made from the files in
+[`releases/`](releases/).
+
 The app of 2013 (version 1.0.1, an Eclipse project) is in this repository's
 history, at the commit `1bb793c`: `git checkout 1bb793c` shows it.
 Its scores should not be compared with those of the iOS app from version 2.0
