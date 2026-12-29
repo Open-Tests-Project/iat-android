@@ -47,6 +47,8 @@ You can now use tests of your own:
 • import a test from a file, and share yours with other devices
 You find all this in the settings, under "Your tests". The three tests of the app and your saved sessions do not change.
 
+For studies: the first pairing can follow the participant code, and every session names the app's measurement version.
+
 ## Italiano (it-IT)
 
 **Nome:** Implicit Association Test
@@ -88,6 +90,8 @@ Ora puoi usare test tuoi:
 • provalo prima di salvarlo
 • importa un test da un file e condividi i tuoi con altri dispositivi
 Trovi tutto nelle impostazioni, sotto "I tuoi test". I tre test dell'app e le sessioni salvate non cambiano.
+
+Per gli studi: il primo abbinamento può seguire il codice partecipante, e ogni sessione riporta la versione di misura dell'app.
 
 ## Pictures
 
