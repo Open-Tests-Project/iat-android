@@ -53,10 +53,20 @@ fun readPicked(context: Context, address: Uri, limit: Int): ByteArray = try {
 /** The one folder a file can be shared from, in the app's cache. */
 fun shareFolder(context: Context) = File(context.cacheDir, "exports")
 
+/**
+ * Removes what was written to share. An export holds saved sessions, so it
+ * goes when the app starts and before the next one is written. It is left
+ * alone when sessions are deleted in the app: the app it was shared with may
+ * still be reading it, and a researcher deletes right after an export.
+ */
+fun emptyShareFolder(folder: File) {
+    folder.listFiles()?.forEach { it.delete() }
+}
+
 /** Writes a file to share into the folder for it, which is emptied of earlier ones first. */
 @Throws(IOException::class)
 fun writeToShare(folder: File, name: String, bytes: ByteArray): File {
-    folder.listFiles()?.forEach { it.delete() }
+    emptyShareFolder(folder)
     if (!folder.isDirectory && !folder.mkdirs()) throw IOException("no folder for the file")
     return File(folder, name).also { it.writeBytes(bytes) }
 }

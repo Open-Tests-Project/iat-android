@@ -115,5 +115,9 @@ class TestLibraryTest {
         writeToShare(shared, "one.json", byteArrayOf(1))
         writeToShare(shared, "two.json", byteArrayOf(2))
         assertEquals(listOf("two.json"), shared.list()!!.toList())
+        // What the app's start does: nothing written to share is left.
+        emptyShareFolder(shared)
+        assertEquals(emptyList(), shared.list()!!.toList())
+        emptyShareFolder(File(folder, "never made"))
     }
 }

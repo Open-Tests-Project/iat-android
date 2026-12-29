@@ -36,6 +36,9 @@ class MainActivity : ComponentActivity() {
         val library = TestLibrary(File(noBackupFilesDir, "Tests"), PictureDecoder::canShow)
         val model = AppModel(preferences, List(locales.size()) { locales[it].toLanguageTag() }, library.definitions)
         val research = ResearchModel(preferences, File(noBackupFilesDir, "Sessions"))
+        // The last export does not outlive the app's last run. Not when the
+        // screen is only built again, as after turning the device.
+        if (savedInstanceState == null) emptyShareFolder(shareFolder(this))
         setContent { IatTheme(tokens) { App(model, research, library) } }
     }
 }
