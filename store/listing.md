@@ -9,7 +9,7 @@ description of 80, a full description of 4000, release notes of 500.
 
 **Name:** Implicit Association Test
 
-**Short description:** The IAT for research and teaching. Runs on the device and sends nothing.
+**Short description:** Open-source IAT for research and teaching. Runs on the device and sends nothing.
 
 **Full description:**
 
@@ -53,7 +53,7 @@ For studies: the first pairing can follow the participant code, and every sessio
 
 **Nome:** Implicit Association Test
 
-**Descrizione breve:** L'IAT per la ricerca e la didattica. Funziona sul dispositivo e non invia nulla.
+**Descrizione breve:** IAT open source per ricerca e didattica. Resta sul dispositivo, non invia nulla.
 
 **Descrizione completa:**
 
