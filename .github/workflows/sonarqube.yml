@@ -8,6 +8,11 @@
 # it a token that lasts half an hour ("secretless analysis", switched on in
 # the organisation's settings there). What is read and what is left out is
 # in sonar-project.properties.
+#
+# There are two jobs. The first runs the tests and writes down which lines
+# they reach; it is handed no token. The second is handed the token and
+# runs nothing of ours: it takes the first job's report and sends it with
+# the code.
 name: SonarQube
 
 on:
@@ -24,8 +29,8 @@ permissions:
   contents: read
 
 jobs:
-  scan:
-    name: Scan
+  coverage:
+    name: Which lines the tests reach
     # Only in the project's own repository: a copy of it under another
     # account is not known to SonarQube Cloud, and a pull request from such
     # a copy is not vouched for by GitHub.
@@ -33,6 +38,45 @@ jobs:
       github.repository_owner == 'Open-Tests-Project' &&
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      # .github/coverage.init.gradle asks the build to write down which
+      # lines the tests reach. The build files do not name it, so no build
+      # of the app is changed by it.
+      - name: The tests of the core and of the app
+        run: >-
+          ./gradlew --no-daemon --console=plain
+          --init-script .github/coverage.init.gradle
+          :iatcore:jacocoTestReport :app:createDebugUnitTestCoverageReport
+
+      - name: Put the two reports in one place
+        run: |
+          mkdir -p coverage
+          cp iatcore/build/reports/jacoco/test/jacocoTestReport.xml coverage/core.xml
+          cp app/build/reports/coverage/test/debug/report.xml coverage/app.xml
+
+      - name: Hand the report to the scan
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 1
+          if-no-files-found: error
+
+  scan:
+    name: Scan
+    needs: coverage
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -45,6 +89,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Take the report
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage
+          path: coverage
 
       # Both actions are named by the commit of their release, so that what
       # is handed the token changes only when we change it.

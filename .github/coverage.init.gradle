@@ -1,0 +1,25 @@
+// Asks the build to write down which lines the tests reach, for SonarQube.
+// It is given to Gradle by .github/workflows/sonarqube.yml only:
+//
+//     ./gradlew --init-script .github/coverage.init.gradle \
+//         :iatcore:jacocoTestReport :app:createDebugUnitTestCoverageReport
+//
+// The build files do not name it, so a build of the app, for a phone or for
+// Google Play, is made without it and is not changed by it.
+allprojects {
+    // The core, plain Kotlin: Gradle's own JaCoCo plugin, with a report in XML.
+    plugins.withId("org.jetbrains.kotlin.jvm") {
+        apply plugin: "jacoco"
+        tasks.named("jacocoTestReport") {
+            dependsOn tasks.named("test")
+            reports {
+                xml.required = true
+                html.required = false
+            }
+        }
+    }
+    // The app: the Android plugin measures the tests of the debug build.
+    plugins.withId("com.android.application") {
+        extensions.getByName("android").buildTypes.getByName("debug").enableUnitTestCoverage = true
+    }
+}
