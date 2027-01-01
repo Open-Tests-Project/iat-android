@@ -1,6 +1,9 @@
 # IAT for Android
 
 [![Tests](https://github.com/Open-Tests-Project/iat-android/actions/workflows/tests.yml/badge.svg)](https://github.com/Open-Tests-Project/iat-android/actions/workflows/tests.yml)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Open-Tests-Project_iat-android&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Open-Tests-Project_iat-android)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Open-Tests-Project_iat-android&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Open-Tests-Project_iat-android)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 The Implicit Association Test for Android, written again in Kotlin. It is the
 Android side of the [iOS app](https://github.com/Open-Tests-Project/iat-ios)
